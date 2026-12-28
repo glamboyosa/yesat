@@ -38,10 +38,13 @@ Launched means a real group of at least three finishes a plan on their own phone
 | Guests never see the install prompt | They only came to answer |
 | DynaPuff for headlines and prices, Nunito for everything else | Playful, and it draws ₦ properly. Nunito covers Yoruba letters DynaPuff lacks |
 | Landing page motion follows a tap, a pointer or arrival, never scrolling | Movement nobody caused gets in the way of reading |
+| The organiser can't remove answers | They could swap real people for fakes and read one friend's number |
+| "Tell the group" sits right under the result | Most iPhones can't get a notification, but the group chat reaches everyone |
+| A private link can be pasted into My plans | An installed iPhone app has no address bar and can't share Safari's plans |
 
 ## Known limits
 
-- One person can answer twice from different browsers and work out more than they should.
-- iPhones only allow notifications once Yes At is on the home screen.
-- iPhone home screen apps copy Safari's cookie once. This still needs a real-device test.
-- Someone who blocks notifications and then allows them again is told they will be notified, but the old request no longer works.
+- One person can answer twice from different browsers and work out more than they should. Without accounts nothing stops this fully. Names show before results open and in the shared result.
+- iPhones only allow notifications once Yes At is on the home screen. That is Apple's rule.
+- The home screen app gets a copy of Safari's cookie once, from iOS 17.2. On older iPhones, or for plans made in Safari later, the organiser pastes a private link into My plans. Guests keep using the link in their chat.
+- After blocking and allowing notifications, a plan shows the notify button again when the person comes back to it. Until they tap it, nothing arrives.

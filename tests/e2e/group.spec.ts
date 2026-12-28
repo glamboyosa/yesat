@@ -177,7 +177,7 @@ test('a private link moves the plan to another phone', async ({
   const url = await createPlan(page, 3, ['900'])
   await answer(page, '$900')
   await page
-    .getByRole('button', { name: 'Move this plan to another phone' })
+    .getByRole('button', { name: 'Move this plan to another phone or app' })
     .click()
   await page.evaluate(() => {
     Object.defineProperty(navigator, 'share', {
@@ -199,10 +199,56 @@ test('a private link moves the plan to another phone', async ({
   await phone.getByRole('button', { name: 'Move it here' }).click()
   await phone.waitForURL(url)
   await expect(
-    phone.getByRole('button', { name: 'Move this plan to another phone' }),
+    phone.getByRole('button', {
+      name: 'Move this plan to another phone or app',
+    }),
   ).toBeVisible()
   await page.reload()
   await expect(page.getByLabel('Your name')).toBeVisible()
+})
+
+test('a pasted private link brings a plan into an installed app', async ({
+  page,
+  browser,
+}) => {
+  const url = await createPlan(page, 3, ['900'])
+  await answer(page, '$900')
+  await page
+    .getByRole('button', { name: 'Move this plan to another phone or app' })
+    .click()
+  await page.evaluate(() => {
+    // Without a share sheet the button copies the whole message.
+    Reflect.deleteProperty(Navigator.prototype, 'share')
+    Object.defineProperty(navigator, 'clipboard', {
+      value: {
+        writeText: async (text: string) => {
+          document.title = text
+        },
+      },
+    })
+  })
+  await page.getByRole('button', { name: 'Save my private link' }).click()
+  await expect(page).toHaveTitle(/My Yes At plan: .*\/k\//)
+  const copied = await page.title()
+
+  const app = await (
+    await browser.newContext(test.info().project.use)
+  ).newPage()
+
+  await app.goto('/plans')
+  await app.getByRole('button', { name: 'Move a plan here' }).click()
+  const field = app.getByLabel('Paste the plan’s private link')
+  await expect(field).toBeFocused()
+  await field.fill(url)
+  await app.getByRole('button', { name: 'Move it here' }).click()
+  await expect(app.getByText('That isn’t a private link.')).toBeVisible()
+  await check(app, '13-move-here')
+  await field.fill(copied)
+  await app.getByRole('button', { name: 'Move it here' }).click()
+  await app.waitForURL(url)
+  await expect(
+    app.getByRole('heading', { name: '1 of 3 sealed' }),
+  ).toBeVisible()
 })
 
 test('mistakes keep what was typed', async ({ page }) => {
@@ -321,19 +367,18 @@ test('someone who asks is notified, and a tagged link is counted once', async ({
       configurable: true,
     })
     Notification.requestPermission = async () => 'granted'
-    PushManager.prototype.subscribe = async () => {
-      const endpoint = 'https://fcm.googleapis.com/fcm/send/test'
+    const endpoint = 'https://fcm.googleapis.com/fcm/send/test'
 
-      return Object.defineProperties(
-        Object.create(PushSubscription.prototype),
-        {
-          endpoint: { value: endpoint },
-          toJSON: {
-            value: () => ({ endpoint, keys: { p256dh: 'a', auth: 'b' } }),
-          },
+    const fake = () =>
+      Object.defineProperties(Object.create(PushSubscription.prototype), {
+        endpoint: { value: endpoint },
+        toJSON: {
+          value: () => ({ endpoint, keys: { p256dh: 'a', auth: 'b' } }),
         },
-      )
-    }
+      })
+
+    PushManager.prototype.subscribe = async () => fake()
+    PushManager.prototype.getSubscription = async () => fake()
   })
   const actions: string[] = []
   page.on('request', (request) => {
@@ -359,14 +404,45 @@ test('someone who asks is notified, and a tagged link is counted once', async ({
     page.getByText('We’ll notify you when results open.'),
   ).toBeVisible()
 
-  // Blocking notifications later must not leave a promise we can't keep.
-  await page.addInitScript(() => {
-    Object.defineProperty(Notification, 'permission', { get: () => 'denied' })
+  const notify = page.getByRole('button', {
+    name: 'Notify me when results open',
   })
-  await page.reload()
+
+  const returnFromSettings = () =>
+    page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
+
+  // Blocked in settings while the plan stays open.
+  await page.evaluate(() => {
+    Object.defineProperty(Notification, 'permission', {
+      get: () => 'denied',
+      configurable: true,
+    })
+  })
+  await returnFromSettings()
+  await expect(notify).toBeVisible()
+
+  // Allowed again, which leaves the browser without an address.
+  await page.evaluate(() => {
+    Object.defineProperty(Notification, 'permission', { get: () => 'granted' })
+    const { getSubscription, subscribe } = PushManager.prototype
+    PushManager.prototype.getSubscription = async () => null
+    PushManager.prototype.subscribe = async function () {
+      PushManager.prototype.getSubscription = getSubscription
+
+      return subscribe.call(this)
+    }
+  })
+  await returnFromSettings()
+  await notify.click()
   await expect(
-    page.getByRole('button', { name: 'Notify me when results open' }),
-  ).toBeVisible()
+    page.getByText('We’ll notify you when results open.'),
+  ).toBeFocused()
+  // The same holds for an address saved since the page loaded, and when
+  // someone blocks from the address bar and never leaves the page.
+  await page.evaluate(() => {
+    PushManager.prototype.getSubscription = async () => null
+  })
+  await expect(notify).toBeVisible({ timeout: 15_000 })
 })
 
 test('a tagged link still opens when the browser blocks storage', async ({

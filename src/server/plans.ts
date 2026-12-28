@@ -26,8 +26,8 @@ export type PlanView = {
   /** The viewer's own answer. The limit is null once the plan has closed. */
   mine: { name: string; limit: number | null } | null
   results: PriceResult[] | null
-  /** The viewer asked to be told when results open. */
-  willNotify: boolean
+  /** Where the viewer asked to be told that results are open. */
+  notifyEndpoint: string | null
 }
 
 export type PlanSummary = {
@@ -169,7 +169,7 @@ export const answerPlan = async (
       )
     )
       throw new UserError(
-        `Someone called ${input.name} has already answered. Add an initial.`,
+        `Someone called ${input.name} has already answered. If it wasn’t you, add an initial.`,
       )
 
     await tx
@@ -226,7 +226,9 @@ export const getPlan = async (
       mine: sql<
         PlanView['mine']
       >`(select json_build_object('name', a.name, 'limit', a.limit_amount) from ${answers} a where a.plan_id = ${plans}.id and a.device = ${device})`,
-      willNotify: sql<boolean>`exists (select 1 from ${pushSubscriptions} s where s.plan_id = ${plans}.id and s.device = ${device})`,
+      notifyEndpoint: sql<
+        string | null
+      >`(select s.endpoint from ${pushSubscriptions} s where s.plan_id = ${plans}.id and s.device = ${device})`,
     })
     .from(plans)
     .where(eq(plans.slug, slug))
@@ -246,7 +248,7 @@ export const getPlan = async (
     isOrganiser: plan.organiserDevice === device,
     mine: row.mine,
     results: plan.results,
-    willNotify: row.willNotify,
+    notifyEndpoint: row.notifyEndpoint,
   }
 }
 

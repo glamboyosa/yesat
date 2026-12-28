@@ -52,6 +52,7 @@ const NAMES = new Intl.ListFormat('en')
 const Results = ({ plan }: { plan: PlanView & { results: PriceResult[] } }) => {
   const best = bestPrice(plan.results)
   const price = best === null ? null : formatMoney(best, plan.currency)
+  const names = NAMES.format(plan.names)
   const headline = yesHeadline(plan.names.length, plan.groupSize)
 
   return (
@@ -88,9 +89,20 @@ const Results = ({ plan }: { plan: PlanView & { results: PriceResult[] } }) => {
             </div>
           </div>
         )}
+        {/* High up, because most iPhones only hear through the group chat. */}
+        <div className="grid">
+          <ShareButton
+            path={`/p/${plan.slug}`}
+            label="Tell the group"
+            text={`${
+              price === null
+                ? `No price works for everyone yet for ${plan.title}.`
+                : `${headline} ${price} for ${plan.title}.`
+            } Answered by ${names}.`}
+          />
+        </div>
         <p>
-          {plan.names.length} of {plan.groupSize} answered:{' '}
-          {NAMES.format(plan.names)}.
+          {plan.names.length} of {plan.groupSize} answered: {names}.
         </p>
         <ul className="border-t-2 border-foreground">
           {plan.results.map((result) => (
@@ -110,22 +122,11 @@ const Results = ({ plan }: { plan: PlanView & { results: PriceResult[] } }) => {
             </li>
           ))}
         </ul>
-        <div className="grid gap-3">
-          <ShareButton
-            path={`/p/${plan.slug}`}
-            label="Share the result"
-            text={
-              price === null
-                ? `No price works for everyone yet for ${plan.title}.`
-                : `${headline} ${price} for ${plan.title}.`
-            }
-          />
-          <Link className={buttonVariants({ variant: 'outline' })} href="/new">
-            {price === null && plan.isOrganiser
-              ? 'Try lower prices'
-              : 'Start your own plan'}
-          </Link>
-        </div>
+        <Link className={buttonVariants({ variant: 'outline' })} href="/new">
+          {price === null && plan.isOrganiser
+            ? 'Try lower prices'
+            : 'Start your own plan'}
+        </Link>
       </Column>
     </Shell>
   )

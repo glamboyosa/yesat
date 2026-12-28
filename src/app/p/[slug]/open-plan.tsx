@@ -152,7 +152,7 @@ const Waiting = ({ plan, onEdit }: { plan: PlanView; onEdit: () => void }) => {
           label="Send to the group"
           text={`${plan.title}: tap the most you’d pay. Nobody sees your number.`}
         />
-        <Notify slug={plan.slug} isOn={plan.willNotify} />
+        <Notify slug={plan.slug} endpoint={plan.notifyEndpoint} />
         {plan.isOrganiser && plan.names.length >= MIN_GROUP && (
           <OpenEarly plan={plan} missing={missing} />
         )}
@@ -246,7 +246,7 @@ const RecoveryLink = ({ slug }: { slug: string }) => {
           })
         }
       >
-        Move this plan to another phone
+        Move this plan to another phone or app
       </Button>
       <FormError>{error}</FormError>
     </>

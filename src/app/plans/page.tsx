@@ -7,6 +7,7 @@ import { formatMoney } from '@/lib/money'
 import { bestPrice } from '@/lib/results'
 import { readDevice } from '@/server/device'
 import { listPlans } from '@/server/plans'
+import { MoveHere } from './move-here'
 
 export const metadata: Metadata = {
   title: 'My plans',
@@ -63,6 +64,7 @@ const Plans = async () => {
         <Link className={buttonVariants()} href="/new">
           Start a plan
         </Link>
+        <MoveHere />
         {plans.some((plan) => plan.isOrganiser) && <Install />}
       </Column>
     </Shell>

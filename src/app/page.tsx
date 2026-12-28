@@ -19,7 +19,7 @@ const QUESTIONS = [
   {
     question: 'Could my friends still guess?',
     answer:
-      'Sometimes. If a price fails in a small group, people may have a hunch about who. Someone who answers twice under different names can also work out more than they should.',
+      'Sometimes. If a price fails in a small group, people may have a hunch about who. Someone who answers twice under different names can also work out more than they should, so look out for names you don’t know.',
   },
   {
     question: 'When do results open?',

@@ -63,6 +63,11 @@ export const subscribe = async (
         target: [pushSubscriptions.planId, pushSubscriptions.device],
         set: values,
       })
+    // A browser has one address at a time, so its other plans need this one too.
+    await tx
+      .update(pushSubscriptions)
+      .set(values)
+      .where(eq(pushSubscriptions.device, device))
   })
 }
 

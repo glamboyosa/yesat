@@ -160,7 +160,7 @@ describe('answers', () => {
     await answerPlan(slug, { name: 'Ben', limit: 300 }, 'ben')
     await expect(
       answerPlan(slug, { name: 'ben', limit: 300 }, 'cal'),
-    ).rejects.toThrow('Add an initial')
+    ).rejects.toThrow('add an initial')
   })
 
   it('closes once and never overfills when people answer at the same moment', async () => {
@@ -278,8 +278,10 @@ describe('notifications', () => {
       await subscribe(slug, name, browser(name))
     }
 
-    expect((await getPlan(slug, 'ben'))!.willNotify).toBe(true)
-    expect((await getPlan(slug, 'cal'))!.willNotify).toBe(false)
+    expect((await getPlan(slug, 'ben'))!.notifyEndpoint).toBe(
+      browser('ben').endpoint,
+    )
+    expect((await getPlan(slug, 'cal'))!.notifyEndpoint).toBeNull()
 
     expect(await answerPlan(slug, { name: 'Cal', limit: 300 }, 'cal')).toBe(
       true,
@@ -327,6 +329,24 @@ describe('notifications', () => {
     await deleteExpired()
     expect(await db().select().from(pushSubscriptions)).toEqual([])
     expect(await getPlan(slug, 'ben')).not.toBeNull()
+  })
+
+  it('uses a browser’s newest address for all its plans, and nobody else’s', async () => {
+    const first = await make()
+    const second = await make()
+
+    for (const slug of [first, second])
+      for (const name of ['ana', 'ben'])
+        await answerPlan(slug, { name, limit: 600 }, name)
+    await subscribe(first, 'ana', browser('old'))
+    await subscribe(first, 'ben', browser('ben'))
+    await subscribe(second, 'ana', browser('new'))
+
+    const addressOf = async (name: string) =>
+      (await getPlan(first, name))!.notifyEndpoint
+
+    expect(await addressOf('ana')).toBe(browser('new').endpoint)
+    expect(await addressOf('ben')).toBe(browser('ben').endpoint)
   })
 
   it('stops telling a phone the plan has moved away from', async () => {

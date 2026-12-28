@@ -1,14 +1,19 @@
 import type { Metadata, Viewport } from 'next'
-import { Archivo } from 'next/font/google'
+import { DynaPuff, Nunito } from 'next/font/google'
 import type { ReactNode } from 'react'
 import { CountVisit } from '@/components/count-visit'
 import { InstallListener } from '@/components/install'
 import './globals.css'
 
-const archivo = Archivo({
+const dynaPuff = DynaPuff({
   subsets: ['latin', 'latin-ext'],
   axes: ['wdth'],
-  variable: '--font-archivo',
+  variable: '--font-dynapuff',
+})
+
+const nunito = Nunito({
+  subsets: ['latin', 'latin-ext'],
+  variable: '--font-nunito',
 })
 
 const description =
@@ -39,7 +44,7 @@ export const viewport: Viewport = {
 }
 
 const RootLayout = ({ children }: { children: ReactNode }) => (
-  <html lang="en" className={archivo.variable}>
+  <html lang="en" className={`${dynaPuff.variable} ${nunito.variable}`}>
     <body>
       {children}
       <InstallListener />

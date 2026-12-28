@@ -3,19 +3,19 @@ import { cva, type VariantProps } from 'class-variance-authority'
 import { cn } from '@/lib/utils'
 
 const buttonVariants = cva(
-  'inline-flex items-center justify-center text-center transition-[scale,background-color] duration-150 ease-out active:scale-[0.97] aria-disabled:cursor-progress',
+  'inline-flex items-center justify-center text-center transition-[scale,translate,box-shadow,background-color] duration-150 ease-out aria-disabled:cursor-progress',
   {
     variants: {
       variant: {
-        default: 'bg-primary text-primary-foreground hover:bg-primary/85',
-        outline: 'inset-ring-2 inset-ring-primary hover:bg-primary/7',
-        dashed: 'border-2 border-dashed border-input',
+        default: 'chunky bg-primary text-primary-foreground',
+        outline: 'chunky border-2 border-primary bg-card',
+        dashed: 'border-2 border-dashed border-input active:scale-[0.97]',
         ghost:
-          'hover:bg-primary/8 aria-disabled:cursor-default aria-disabled:opacity-35',
-        link: 'justify-self-start underline underline-offset-[0.2em]',
+          'hover:bg-primary/8 active:scale-[0.97] aria-disabled:cursor-default aria-disabled:opacity-35',
+        link: 'justify-self-start underline underline-offset-[0.2em] active:scale-[0.97]',
       },
       size: {
-        default: 'min-h-14 rounded-md px-6.5 text-lg font-bold',
+        default: 'min-h-14 rounded-full px-7 puffy text-xl',
         text: 'min-h-11 font-semibold',
         icon: 'size-12 shrink-0 rounded-full',
       },

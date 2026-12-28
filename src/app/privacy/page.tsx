@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: 'Privacy' }
 const Privacy = () => (
   <Shell>
     <Column>
-      <h1 className="text-title condensed">Privacy</h1>
+      <h1 className="puffy text-title">Privacy</h1>
       <div className="grid gap-4 [&_h2]:mt-4 [&_h2]:text-xl [&_h2]:font-bold">
         <h2>Your number</h2>
         <p>

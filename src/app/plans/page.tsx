@@ -20,7 +20,7 @@ const Plans = async () => {
   return (
     <Shell action="none">
       <Column>
-        <h1 className="text-title condensed">
+        <h1 className="puffy text-title">
           {plans.length ? 'My plans' : 'No plans yet'}
         </h1>
         {plans.length > 0 && (
@@ -38,7 +38,7 @@ const Plans = async () => {
                       {plan.title}
                     </strong>
                     {best ? (
-                      <span className="bg-yes px-2.5 pt-1.5 pb-[5px] text-[2rem] condensed">
+                      <span className="bg-yes px-2.5 pt-1.5 pb-[5px] puffy text-[2rem]">
                         {formatMoney(best, plan.currency)}
                       </span>
                     ) : (
@@ -46,7 +46,7 @@ const Plans = async () => {
                         className={
                           plan.results
                             ? 'text-muted-foreground'
-                            : 'text-[2rem] condensed'
+                            : 'puffy text-[2rem]'
                         }
                       >
                         {plan.results

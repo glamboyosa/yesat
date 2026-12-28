@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: 'New plan' }
 const NewPlan = async () => (
   <Shell action="none">
     <Column>
-      <h1 className="text-title condensed">What are you planning?</h1>
+      <h1 className="puffy text-title">What are you planning?</h1>
       <NewPlanForm
         initialCurrency={currencyFor(
           (await headers()).get('x-vercel-ip-country'),

@@ -78,7 +78,7 @@ const Answer = ({ plan, onSaved }: { plan: PlanView; onSaved: () => void }) => {
   return (
     <Column>
       <div className="grid gap-3">
-        <h1 className="text-title condensed">{plan.title}</h1>
+        <h1 className="puffy text-title">{plan.title}</h1>
         <p className="text-muted-foreground">
           {plan.isOrganiser
             ? 'Your answer first. The link for your group comes next.'
@@ -137,7 +137,7 @@ const Waiting = ({ plan, onEdit }: { plan: PlanView; onEdit: () => void }) => {
     <Column>
       <div className="grid gap-3">
         <p className="font-bold">{plan.title}</p>
-        <h1 className="text-title condensed">
+        <h1 className="puffy text-title">
           {plan.names.length} of {plan.groupSize} sealed
         </h1>
       </div>

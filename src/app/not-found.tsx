@@ -5,7 +5,7 @@ import { buttonVariants } from '@/components/ui/button'
 const NotFound = () => (
   <Shell>
     <Column>
-      <h1 className="text-title condensed">This plan isn’t here</h1>
+      <h1 className="puffy text-title">This plan isn’t here</h1>
       <p>
         The link may be incomplete, or the plan has expired. Plans are deleted
         30 days after their results open.

@@ -1,5 +1,6 @@
 'use client'
 
+import { flushSync } from 'react-dom'
 import { useRouter } from 'next/navigation'
 import { useRef, useState, useTransition } from 'react'
 import { createPlanAction } from '@/app/actions'
@@ -126,23 +127,23 @@ export const NewPlanForm = ({
         {prices.map((price, index) => (
           <div
             key={price.id}
-            className="tag-shadow rounded-lg has-[input:focus-visible]:outline-3 has-[input:focus-visible]:outline-offset-3 has-[input:focus-visible]:outline-ring"
+            className="tag-shadow @container rounded-lg has-[input:focus-visible]:outline-3 has-[input:focus-visible]:outline-offset-3 has-[input:focus-visible]:outline-ring"
           >
             <div
               className="tag gap-1 pr-2"
               // A long price that scrolled out of view would read as a smaller one.
               style={{
-                '--fit': `${112 / (price.text.length + 1)}vw`,
+                '--fit': `${110 / (price.text.length + 1)}cqw`,
               }}
             >
               <span
-                className="text-[length:min(4rem,14vw,var(--fit))] condensed"
+                className="puffy-tight text-[length:min(4rem,14vw,var(--fit))]"
                 aria-hidden="true"
               >
                 {currencySymbol(currency)}
               </span>
               <input
-                className="h-20 min-w-0 flex-1 text-[length:min(4rem,14vw,var(--fit))] condensed outline-none placeholder:text-input"
+                className="h-20 min-w-0 flex-1 puffy-tight text-[length:min(4rem,14vw,var(--fit))] outline-none placeholder:text-input"
                 inputMode="decimal"
                 autoComplete="off"
                 // Someone who adds a price is about to type it.
@@ -150,7 +151,13 @@ export const NewPlanForm = ({
                 aria-label={`Price ${index + 1}`}
                 placeholder={['900', '600', '350'][index] ?? '200'}
                 value={price.text}
-                onFocus={() => setText(price.id, toWholeDigits(price.text))}
+                onFocus={(event) => {
+                  const input = event.currentTarget
+                  flushSync(() => setText(price.id, toWholeDigits(price.text)))
+                  // New text drops the selection that tabbing in made, and
+                  // typing would then add digits to the old price.
+                  input.select()
+                }}
                 onBlur={() => setText(price.id, group(price.text))}
                 onChange={(event) =>
                   setText(price.id, event.target.value.replace(/[^\d.,]/g, ''))
@@ -236,7 +243,7 @@ export const NewPlanForm = ({
               <path d="M3 10h14" stroke="currentColor" strokeWidth="2.5" />
             </svg>
           </Button>
-          <output className="min-w-[2ch] text-center text-[2.5rem] condensed">
+          <output className="min-w-[2ch] text-center puffy text-[2.5rem]">
             {groupSize}
           </output>
           <Button

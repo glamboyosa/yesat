@@ -36,6 +36,8 @@ Launched means a real group of at least three finishes a plan on their own phone
 | Notifications say only that results are open | Lock screens are not private |
 | Notification addresses are deleted once used | They have no other purpose |
 | Guests never see the install prompt | They only came to answer |
+| DynaPuff for headlines and prices, Nunito for everything else | Playful, and it draws ₦ properly. Nunito covers Yoruba letters DynaPuff lacks |
+| Landing page motion follows a tap, a pointer or arrival, never scrolling | Movement nobody caused gets in the way of reading |
 
 ## Known limits
 

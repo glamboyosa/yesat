@@ -1,62 +1,107 @@
 import Link from 'next/link'
 import { Demo } from '@/components/demo'
+import { Garland } from '@/components/garland'
+import { Phones } from '@/components/phones'
 import { Shell } from '@/components/shell'
 import { buttonVariants } from '@/components/ui/button'
 
-const FACTS = [
+const QUESTIONS = [
   {
-    title: 'What the group sees',
-    body: 'Who has answered. Once results open, whether each price works for everyone, for most of you, or for half or fewer.',
+    question: 'Will anyone see my number?',
+    answer:
+      'No. The group only sees that you’ve answered. When results open, every individual answer is deleted.',
   },
   {
-    title: 'What the organiser sees',
-    body: 'Exactly what the group sees. There is no organiser view of anyone’s answer.',
+    question: 'What do we see at the end?',
+    answer:
+      'Whether each price works for everyone, for most of you, or for half or fewer. With three or four people, we only say whether it works for everyone.',
   },
   {
-    title: 'When results open',
-    body: 'All at once, after everyone has answered. The organiser can open them early once three people are in. Individual answers are then deleted.',
+    question: 'Could my friends still guess?',
+    answer:
+      'Sometimes. If a price fails in a small group, people may have a hunch about who. Someone who answers twice under different names can also work out more than they should.',
   },
   {
-    title: 'What it can’t hide',
-    body: 'In a small group, friends may still guess, and someone who answers twice can work out more. With three or four people we only say whether a price works for everyone.',
+    question: 'When do results open?',
+    answer:
+      'As soon as everyone has answered. The organiser can open them early once three people are in.',
+  },
+  {
+    question: 'Can I change my mind?',
+    answer: 'Yes, as often as you like until results open.',
+  },
+  {
+    question: 'Do my friends need an account?',
+    answer: 'No. They open the link, type a name and tap a price.',
+  },
+  {
+    question: 'Does Yes At collect the money?',
+    answer:
+      'No. It finds the price, and it’s free. Paying is up to your group.',
+  },
+  {
+    question: 'How big can the group be?',
+    answer: 'Anywhere from 3 to 30 people.',
   },
 ]
 
 const Home = () => (
   <Shell>
     <main>
-      <div className="mx-auto grid w-full max-w-[1120px] grid-cols-1 gap-14 pt-[clamp(36px,8vh,88px)] min-[900px]:grid-cols-[minmax(0,1.15fr)_minmax(0,440px)] min-[900px]:gap-18">
-        <div className="grid grid-cols-1 content-start justify-items-start gap-6.5">
-          <h1 className="text-headline condensed">
-            Find the price everyone’s a <span className="yes-word">yes</span> at
-          </h1>
-          <p className="max-w-[34ch] text-xl leading-[1.4]">
-            Send your group a few prices. Each person privately taps the most
-            they’d pay, and nobody sees anyone’s number.
-          </p>
-          <Link className={buttonVariants()} href="/new">
-            Start a plan
-          </Link>
-        </div>
-        <Demo />
+      <Garland />
+      <div className="mx-auto grid max-w-[940px] justify-items-center gap-7 pt-6 text-center">
+        <h1 className="puffy text-headline">
+          Find the price everyone’s a <span className="yes-word">yes</span> at
+        </h1>
+        <p className="max-w-[36ch] text-xl leading-[1.4] text-balance">
+          Send your group a few prices. Each person privately taps the most
+          they’d pay, and nobody sees anyone’s number.
+        </p>
+        <Link className={buttonVariants()} href="/new">
+          Start a plan
+        </Link>
       </div>
+      <Demo />
+      <Phones />
       <section
-        className="mx-auto mt-[clamp(80px,14vh,140px)] grid w-full max-w-[1120px] grid-cols-1 gap-9 min-[900px]:grid-cols-[1fr_1.6fr] min-[900px]:gap-18"
-        aria-labelledby="facts"
+        className="mx-auto mt-[clamp(88px,14vh,150px)] grid w-full max-w-[760px] grid-cols-1 gap-9"
+        aria-labelledby="questions"
       >
-        <h2 id="facts" className="text-title condensed">
-          Who sees what
+        <h2 id="questions" className="text-center puffy text-title">
+          Fair questions
         </h2>
-        <dl className="border-t-2 border-foreground">
-          {FACTS.map((fact) => (
-            <div key={fact.title} className="grid gap-1 border-b py-5">
-              <dt className="text-xl font-extrabold">{fact.title}</dt>
-              <dd className="max-w-[58ch] text-muted-foreground">
-                {fact.body}
-              </dd>
-            </div>
+        <div className="grid gap-3">
+          {QUESTIONS.map(({ question, answer }) => (
+            <details
+              key={question}
+              className="faq group rounded-[26px] bg-card transition-[rotate] duration-200 ease-out hover:not-open:odd:rotate-[-0.8deg] hover:not-open:even:rotate-[0.8deg]"
+            >
+              <summary className="flex min-h-18 cursor-pointer list-none items-center justify-between gap-4 rounded-[26px] py-3.5 pr-4 pl-6 puffy text-[1.375rem] select-none [&::-webkit-details-marker]:hidden">
+                {question}
+                <span
+                  className="grid size-10 shrink-0 place-items-center rounded-full bg-background transition-[rotate,background-color,color] duration-250 ease-out group-open:rotate-[135deg] group-open:bg-primary group-open:text-primary-foreground"
+                  aria-hidden="true"
+                >
+                  <svg width="16" height="16" viewBox="0 0 16 16">
+                    <path
+                      d="M8 2v12M2 8h12"
+                      stroke="currentColor"
+                      strokeWidth="3"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                </span>
+              </summary>
+              <p className="max-w-[56ch] pr-6 pb-6 pl-6 text-lg">{answer}</p>
+            </details>
           ))}
-        </dl>
+        </div>
+      </section>
+      <section className="mx-auto mt-[clamp(88px,14vh,150px)] grid w-full max-w-[1120px] justify-items-center gap-8 rounded-[36px] bg-card px-6 py-16 text-center min-[900px]:py-24">
+        <h2 className="puffy text-title">What’s your group planning?</h2>
+        <Link className={buttonVariants()} href="/new">
+          Start a plan
+        </Link>
       </section>
     </main>
   </Shell>

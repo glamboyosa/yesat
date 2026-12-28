@@ -19,8 +19,11 @@ export const tagImage = async ({
   // Three lines fit. Long headlines and wrapped titles need smaller type.
   const isLong = headline.length > 33 || title.length > 38
 
-  const font = await readFile(
-    join(process.cwd(), 'assets/archivo-condensed-black.ttf'),
+  // DynaPuff has no dotted Yoruba letters, so Nunito covers those.
+  const [dynaPuff, nunito] = await Promise.all(
+    ['dynapuff-bold.ttf', 'nunito-black.ttf'].map((file) =>
+      readFile(join(process.cwd(), 'assets', file)),
+    ),
   )
 
   return new ImageResponse(
@@ -33,7 +36,7 @@ export const tagImage = async ({
         justifyContent: 'center',
         background: isYes ? YES : '#ebeef0',
         color: INK,
-        fontFamily: 'Archivo',
+        fontFamily: 'DynaPuff, Nunito',
       }}
     >
       <div
@@ -67,14 +70,14 @@ export const tagImage = async ({
             height: '100%',
           }}
         >
-          <div style={{ fontSize: 46, lineHeight: 1, opacity: 0.65 }}>
+          <div style={{ fontSize: 42, lineHeight: 1, opacity: 0.65 }}>
             {title}
           </div>
           <div
             style={{
-              fontSize: isLong ? 108 : 142,
-              lineHeight: 0.88,
-              letterSpacing: -2,
+              fontSize: isLong ? 86 : 112,
+              lineHeight: 0.98,
+              letterSpacing: -1,
             }}
           >
             {headline}
@@ -82,6 +85,12 @@ export const tagImage = async ({
         </div>
       </div>
     </div>,
-    { ...tagImageSize, fonts: [{ name: 'Archivo', data: font, weight: 900 }] },
+    {
+      ...tagImageSize,
+      fonts: [
+        { name: 'DynaPuff', data: dynaPuff!, weight: 700 },
+        { name: 'Nunito', data: nunito!, weight: 700 },
+      ],
+    },
   )
 }

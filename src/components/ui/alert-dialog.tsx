@@ -31,7 +31,7 @@ export const AlertDialogTitle = ({
   ...props
 }: AlertDialogPrimitive.Title.Props) => (
   <AlertDialogPrimitive.Title
-    className={cn('text-subtitle condensed', className)}
+    className={cn('puffy text-subtitle', className)}
     {...props}
   />
 )

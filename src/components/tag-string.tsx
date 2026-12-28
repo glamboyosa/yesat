@@ -1,7 +1,7 @@
 const TILTS = [-2.5, 1.5, -1, 2.5, -1.5, 2, -2]
 
 const CELL =
-  'flex shrink-0 basis-[calc(100%/var(--per-row))] justify-center border-t-2 border-foreground'
+  'bunting flex shrink-0 basis-[calc(100%/var(--per-row))] justify-center'
 
 export const TagString = ({
   names,
@@ -11,7 +11,7 @@ export const TagString = ({
   groupSize: number
 }) => (
   <ul
-    className="flex flex-wrap gap-y-5"
+    className="flex flex-wrap gap-y-3"
     // Five to a row where four would leave one tag alone on the last string.
     style={{ '--per-row': groupSize % 4 === 1 ? 5 : 4 }}
   >
@@ -24,7 +24,7 @@ export const TagString = ({
             '--i': index,
           }}
         >
-          <span className="tag-top grid h-full content-end bg-primary px-2 pt-7 pb-2.5 text-sm leading-[1.15] font-bold text-primary-foreground [--cut:14px] [--hole-top:15px] [--hole:5px]">
+          <span className="tag-top grid h-full content-end bg-primary px-1 pt-7 pb-2.5 text-center text-[0.8125rem] leading-[1.15] font-bold text-primary-foreground [--cut:14px] [--hole-top:15px] [--hole:5px] max-[359px]:px-0.5">
             <span className="line-clamp-3 wrap-anywhere">{name}</span>
           </span>
         </div>

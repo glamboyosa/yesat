@@ -14,7 +14,7 @@ const RecoverPage = async ({
 }) => (
   <Shell action="none">
     <Column>
-      <h1 className="text-title condensed">Run this plan from here?</h1>
+      <h1 className="puffy text-title">Run this plan from here?</h1>
       <p>The phone or browser you used before will stop being the organiser.</p>
       <Recover slug={(await params).slug} />
     </Column>

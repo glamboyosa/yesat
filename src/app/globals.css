@@ -38,11 +38,13 @@
   --color-destructive: var(--destructive);
   --color-yes: var(--yes);
 
-  --font-sans: var(--font-archivo), system-ui, sans-serif;
+  --font-sans: var(--font-nunito), system-ui, sans-serif;
+  /* DynaPuff has no dotted Yoruba letters, so Nunito covers those. */
+  --font-puffy: var(--font-dynapuff), var(--font-nunito), sans-serif;
 
-  --text-headline: clamp(3.5rem, 16vw, 6.5rem);
-  --text-title: clamp(2.75rem, 11vw, 4.5rem);
-  --text-subtitle: clamp(2.25rem, 8vw, 3rem);
+  --text-headline: clamp(2.375rem, 12.5vw, 6.25rem);
+  --text-title: clamp(2.125rem, 9vw, 3.75rem);
+  --text-subtitle: clamp(1.75rem, 6.5vw, 2.5rem);
 }
 
 @theme {
@@ -58,15 +60,18 @@
   }
 }
 
-/* One family, two widths. Condensed black is for prices and headlines. */
-@utility condensed {
-  font-weight: 900;
-  font-stretch: 62%;
-  letter-spacing: -0.015em;
-  line-height: 0.88;
-  word-spacing: 0.05em;
-  font-variant-numeric: tabular-nums;
+@utility puffy {
+  font-family: var(--font-puffy);
+  font-weight: 700;
+  font-stretch: 88%;
+  letter-spacing: -0.01em;
+  line-height: 0.98;
   text-wrap: balance;
+}
+/* Narrower, for prices that have to share a tag. */
+@utility puffy-tight {
+  @apply puffy;
+  font-stretch: 75%;
 }
 
 @layer base {
@@ -115,8 +120,8 @@
     position: relative;
     z-index: -1;
     display: inline-block;
-    margin-bottom: -0.1em;
-    padding: 0.04em 0.16em 0.2em 0.42em;
+    padding: 0.02em 0.2em 0.12em 0.44em;
+    rotate: -3deg;
     background: var(--yes);
     clip-path: polygon(
       0.18em 0,
@@ -205,7 +210,7 @@
     width: calc(100% - 10px);
     max-width: 96px;
     height: 96px;
-    margin-top: 12px;
+    margin-top: 24px;
     transform-origin: 50% -12px;
     transform: rotate(var(--tilt, 0deg));
   }
@@ -224,6 +229,75 @@
   .hung:not(.waiting) {
     animation: hang 900ms var(--ease-out) backwards;
     animation-delay: calc(var(--i) * 45ms);
+  }
+
+  .bunting {
+    position: relative;
+  }
+  .bunting::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 14px;
+    border-bottom: 2px solid var(--foreground);
+    border-radius: 0 0 50% 50% / 0 0 100% 100%;
+  }
+
+  /* A button with a solid edge under it, which a press pushes flat. */
+  .chunky {
+    --edge: 6px;
+    position: relative;
+    margin-bottom: var(--edge);
+    box-shadow: 0 var(--edge) 0 oklch(0.42 0.012 250);
+  }
+  .chunky.border-primary {
+    box-shadow: 0 var(--edge) 0 var(--primary);
+  }
+  .chunky:active {
+    --edge: 1px;
+    margin-bottom: 6px;
+    translate: 0 5px;
+    transition-duration: 60ms;
+  }
+  /* The area that takes the press stays put while the button moves. */
+  .chunky::after {
+    content: '';
+    position: absolute;
+    inset: -2px -2px -8px;
+  }
+  .chunky:active::after {
+    inset: -7px -2px -3px;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .chunky:hover:not(:active) {
+      animation: jelly 480ms var(--ease-out);
+    }
+  }
+
+  .confetti {
+    position: absolute;
+    left: 50%;
+    top: 55%;
+    width: 18px;
+    height: 24px;
+    animation: burst 1300ms var(--ease-out) both;
+  }
+
+  .faq {
+    interpolate-size: allow-keywords;
+  }
+  .faq::details-content {
+    block-size: 0;
+    opacity: 0;
+    overflow: clip;
+    transition:
+      block-size 260ms var(--ease-out),
+      opacity 200ms ease,
+      content-visibility 260ms allow-discrete;
+  }
+  .faq[open]::details-content {
+    block-size: auto;
+    opacity: 1;
   }
 
   /* The reveal */
@@ -284,6 +358,32 @@
     transform: rotate(-5deg);
   }
 }
+@keyframes jelly {
+  25% {
+    transform: scale(1.045, 0.94);
+  }
+  50% {
+    transform: scale(0.98, 1.04);
+  }
+  75% {
+    transform: scale(1.012, 0.99);
+  }
+}
+@keyframes burst {
+  from {
+    opacity: 1;
+    transform: scale(0.6);
+  }
+  45% {
+    opacity: 1;
+    transform: translate(var(--x), var(--y)) rotate(calc(var(--turn) * 0.6));
+  }
+  to {
+    opacity: 0;
+    transform: translate(calc(var(--x) * 1.15), calc(var(--y) + 180px))
+      rotate(var(--turn));
+  }
+}
 @keyframes fade {
   from {
     opacity: 0;
@@ -296,6 +396,15 @@
   *::after {
     transition-property: opacity, background-color !important;
     transition-delay: 0ms !important;
+  }
+  .faq::details-content {
+    transition: none;
+  }
+  .confetti {
+    display: none;
+  }
+  .chunky:hover:not(:active) {
+    animation: none;
   }
   .hung:not(.waiting),
   .flood::before,

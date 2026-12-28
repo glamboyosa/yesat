@@ -60,14 +60,12 @@ const Results = ({ plan }: { plan: PlanView & { results: PriceResult[] } }) => {
         {price === null ? (
           <div className="grid gap-3">
             <p className="font-bold">{plan.title}</p>
-            <h1 className="text-headline condensed">
-              No price works for everyone
-            </h1>
+            <h1 className="puffy text-headline">No price works for everyone</h1>
           </div>
         ) : (
-          <div className="grid grid-cols-1 justify-items-center text-center">
+          <div className="@container grid grid-cols-1 justify-items-center text-center">
             <p className="font-bold">{plan.title}</p>
-            <h1 className="text-title condensed">
+            <h1 className="puffy text-title">
               {headline} <span className="sr-only">{price}</span>
             </h1>
             <div
@@ -77,12 +75,12 @@ const Results = ({ plan }: { plan: PlanView & { results: PriceResult[] } }) => {
             <div
               className="swing"
               aria-hidden="true"
-              // Long prices shrink so the tag always fits a phone.
-              style={{ '--fit': `${130 / price.length}vw` }}
+              // Long prices shrink so the tag always fits.
+              style={{ '--fit': `${140 / price.length}cqw` }}
             >
               <div className="tag-shadow">
                 <div className="tag-top bg-card px-8.5 pt-15.5 pb-6.5 [--cut:34px] [--hole-top:30px] [--hole:11px]">
-                  <span className="block text-[length:min(var(--fit),11rem)] condensed">
+                  <span className="block puffy-tight text-[length:min(var(--fit),11rem)]">
                     {price}
                   </span>
                 </div>
@@ -103,7 +101,7 @@ const Results = ({ plan }: { plan: PlanView & { results: PriceResult[] } }) => {
                 result.amount === best && 'font-extrabold',
               )}
             >
-              <span className="text-4xl condensed">
+              <span className="puffy-tight text-3xl">
                 {formatMoney(result.amount, plan.currency)}
               </span>
               {result.band === 'everyone' && plan.names.length < plan.groupSize

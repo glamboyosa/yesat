@@ -17,7 +17,7 @@ export const Shell = ({ children, yes = false, action = 'new' }: Props) => (
   >
     <header className="mx-auto flex w-full max-w-[1120px] items-center justify-between gap-4 pt-[calc(16px+env(safe-area-inset-top,0px))]">
       <Link
-        className="inline-flex min-h-11 items-center gap-[9px] text-[1.625rem] font-black tracking-[-0.01em] whitespace-nowrap [font-stretch:62%] max-[359px]:[&_svg]:hidden"
+        className="inline-flex min-h-11 items-center gap-[9px] puffy text-[1.625rem] whitespace-nowrap max-[359px]:[&_svg]:hidden"
         href="/"
       >
         {yes ? null : <TagMark />}

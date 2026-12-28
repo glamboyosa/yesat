@@ -46,6 +46,15 @@ const check = async (page: Page, name: string) => {
   )
 
   expect(overflow, `${name} scrolls sideways`).toBe(0)
+
+  // Tags clip what doesn't fit, and a cut-off price reads as a smaller one.
+  const cut = await page.evaluate(() =>
+    [...document.querySelectorAll('.tag, .tag-top')].flatMap((tag) =>
+      tag.scrollWidth > tag.clientWidth ? [tag.textContent] : [],
+    ),
+  )
+
+  expect(cut, `${name} cuts off a price`).toEqual([])
 }
 
 const createPlan = async (page: Page, people: number, prices: string[]) => {
@@ -200,6 +209,11 @@ test('mistakes keep what was typed', async ({ page }) => {
   await page.goto('/new')
   await page.getByLabel('Plan', { exact: true }).fill('Dinner')
   await page.getByLabel('Price 1', { exact: true }).fill('50')
+  // Tabbing back to a price and typing replaces it.
+  await page.getByLabel('Price 1', { exact: true }).fill('1200')
+  await page.keyboard.press('Tab')
+  await page.keyboard.press('Shift+Tab')
+  await page.keyboard.type('50')
   await page.getByLabel('Price 2', { exact: true }).fill('50.99')
   await page.getByLabel('Your name').fill('Ana')
   await page.getByRole('button', { name: 'Make the plan' }).click()
@@ -292,6 +306,8 @@ test('large prices fit a small phone, and early results say who answered', async
     )
   await check(page, '11-small-results')
   await fits(page, '₦1,200,000')
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await check(page, '11-wide-results')
 })
 
 test('someone who asks is notified, and a tagged link is counted once', async ({
@@ -365,8 +381,101 @@ test('a tagged link still opens when the browser blocks storage', async ({
   })
   await createPlan(page, 3, ['900'])
   await page.goto('/?utm_source=test-link')
-  await page.getByRole('link', { name: 'Start a plan' }).click()
+  await page.getByRole('link', { name: 'Start a plan' }).first().click()
   await expect(
     page.getByRole('heading', { name: 'What are you planning?' }),
   ).toBeVisible()
+})
+
+test('the landing page demo, phones and questions respond', async ({
+  page,
+}) => {
+  await page.goto('/')
+  const seal = page.getByRole('button', { name: 'Seal my answer' })
+  await page.getByRole('radio', { name: '$600' }).check({ force: true })
+  await seal.click()
+  await expect(page.getByText(/Everyone’s a yes at/).last()).toBeVisible()
+  await expect(page.getByText('$600', { exact: true }).last()).toBeVisible()
+
+  await page.getByRole('button', { name: 'Try another answer' }).click()
+  await page
+    .getByRole('radio', { name: 'None of these work for me' })
+    .check({ force: true })
+  await seal.click()
+  await expect(page.getByText('No price works for everyone')).toBeVisible()
+
+  await page
+    .getByRole('radio', { name: 'The organiser’s phone' })
+    .check({ force: true })
+  await expect(
+    page.getByRole('img', { name: /a button to open results/ }),
+  ).toBeVisible()
+
+  const answer = page.getByText('Anywhere from 3 to 30 people.')
+  await expect(answer).toBeHidden()
+  await page.getByText('How big can the group be?').click()
+  await expect(answer).toBeVisible()
+  await check(page, '13-home-used')
+})
+
+for (const reducedMotion of ['no-preference', 'reduce'] as const)
+  test(`the clothesline can be pulled and settles, motion ${reducedMotion}`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion })
+    await page.goto('/')
+    const tag = page.getByText('Pull me')
+    const swing = page.locator('.origin-top').filter({ has: tag })
+    const rope = page.locator('svg path[vector-effect]')
+
+    const isStill = async () => {
+      const before = await rope.getAttribute('d')
+      const style = await swing.getAttribute('style')
+      await page.waitForTimeout(200)
+
+      return (
+        before === (await rope.getAttribute('d')) &&
+        style === (await swing.getAttribute('style'))
+      )
+    }
+
+    await expect.poll(isStill, { timeout: 8000 }).toBe(true)
+    const rest = (await tag.boundingBox())!
+    const x = rest.x + rest.width / 2
+    const y = rest.y + rest.height / 2
+    await page.mouse.move(x, y)
+    await page.mouse.down()
+    await page.mouse.move(x, y + 120, { steps: 6 })
+    await expect
+      .poll(async () => (await tag.boundingBox())!.y)
+      .toBeGreaterThan(rest.y + 50)
+
+    // Shaken as hard as a person can.
+    for (let turn = 0; turn < 8; turn++) {
+      await page.mouse.move(x + (turn % 2 ? 250 : -250), y, { steps: 5 })
+    }
+
+    await page.mouse.up()
+    await page.mouse.move(0, 700)
+    await expect.poll(isStill, { timeout: 10_000 }).toBe(true)
+    const after = (await tag.boundingBox())!
+    expect(Math.abs(after.x - rest.x)).toBeLessThan(2)
+    expect(Math.abs(after.y - rest.y)).toBeLessThan(2)
+  })
+
+test('a button works right up to its edges', async ({ page }) => {
+  for (const edge of ['top', 'bottom']) {
+    await page.goto('/')
+    const link = page.getByRole('link', { name: 'Start a plan' }).first()
+    const box = (await link.boundingBox())!
+    await page.mouse.move(
+      box.x + box.width / 2,
+      edge === 'top' ? box.y + 1 : box.y + box.height + 4,
+    )
+    await page.waitForTimeout(600)
+    await page.mouse.down()
+    await page.waitForTimeout(100)
+    await page.mouse.up()
+    await page.waitForURL('/new')
+  }
 })

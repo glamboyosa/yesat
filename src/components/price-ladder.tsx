@@ -65,7 +65,9 @@ export const PriceLadder = ({
         checked={limit === NONE}
         onChange={() => onChange(NONE)}
       />
-      None of these work for me
+      {prices.length === 1
+        ? 'This doesn’t work for me'
+        : 'None of these work for me'}
     </label>
   </fieldset>
 )

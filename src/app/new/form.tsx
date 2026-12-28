@@ -36,11 +36,7 @@ export const NewPlanForm = ({
   const [currency, setCurrency] = useState(initialCurrency)
   const [groupSize, setGroupSize] = useState(6)
 
-  const [prices, setPrices] = useState([
-    { id: 0, text: '', isAdded: false },
-    { id: 1, text: '', isAdded: false },
-    { id: 2, text: '', isAdded: false },
-  ])
+  const [prices, setPrices] = useState([{ id: 0, text: '', isAdded: false }])
 
   const priceList = useRef<HTMLFieldSetElement>(null)
   const [error, setError] = useState('')

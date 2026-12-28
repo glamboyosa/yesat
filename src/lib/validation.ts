@@ -39,9 +39,7 @@ export const planInput = z.object({
     )
     .min(1, 'Add at least one price.')
     .max(MAX_PRICES)
-    .refine((prices) => new Set(prices).size === prices.length, {
-      message: 'Two of your prices are the same.',
-    }),
+    .transform((prices) => [...new Set(prices)]),
 })
 
 export type PlanInput = z.infer<typeof planInput>

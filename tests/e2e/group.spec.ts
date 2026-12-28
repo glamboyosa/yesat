@@ -63,8 +63,12 @@ const createPlan = async (page: Page, people: number, prices: string[]) => {
   // The live site picks a currency from the visitor's country.
   await page.getByLabel('Currency').selectOption('USD')
 
-  for (const [index, price] of prices.entries())
+  for (const [index, price] of prices.entries()) {
+    if (index > 0)
+      await page.getByRole('button', { name: 'Add another option' }).click()
     await page.getByLabel(`Price ${index + 1}`, { exact: true }).fill(price)
+  }
+
   await page.getByLabel('What the price covers').fill('House and food')
 
   for (let size = 6; size > people; size--)
@@ -170,6 +174,20 @@ test('the organiser opens early and learns no price works', async ({
   await check(page, '7-no-match')
 })
 
+test('a plan with one price reaches its result', async ({ page, browser }) => {
+  const url = await createPlan(page, 3, ['900'])
+  await answer(page, '$900')
+  await guest(browser, url, 'Ben', '$900')
+  const cal = await guest(browser, url, 'Cal', 'This doesn’t work for me')
+  await expect(
+    cal.getByRole('heading', { name: 'No price works for everyone' }),
+  ).toBeVisible()
+  await expect(
+    cal.getByRole('button', { name: 'Tell the group' }),
+  ).toBeVisible()
+  await check(cal, '7-one-price-result')
+})
+
 test('a private link moves the plan to another phone', async ({
   page,
   browser,
@@ -251,23 +269,27 @@ test('a pasted private link brings a plan into an installed app', async ({
   ).toBeVisible()
 })
 
-test('mistakes keep what was typed', async ({ page }) => {
+test('mistakes keep what was typed, and a repeated price counts once', async ({
+  page,
+}) => {
   await page.goto('/new')
+  await page.getByLabel('Currency').selectOption('USD')
   await page.getByLabel('Plan', { exact: true }).fill('Dinner')
-  await page.getByLabel('Price 1', { exact: true }).fill('50')
+  await page.getByLabel('Your name').fill('Ana')
+  const submit = page.getByRole('button', { name: 'Make the plan' })
+  await submit.click()
+  await expect(page.getByText('Add at least one price.')).toBeVisible()
   // Tabbing back to a price and typing replaces it.
   await page.getByLabel('Price 1', { exact: true }).fill('1200')
   await page.keyboard.press('Tab')
   await page.keyboard.press('Shift+Tab')
   await page.keyboard.type('50')
-  await page.getByLabel('Price 2', { exact: true }).fill('50.99')
-  await page.getByLabel('Your name').fill('Ana')
-  await page.getByRole('button', { name: 'Make the plan' }).click()
-  await expect(page.getByText('Two of your prices are the same.')).toBeVisible()
   // Controls that vanish or switch off must not drop the keyboard's place.
   const add = page.getByRole('button', { name: 'Add another option' })
   await add.click()
-  await add.click()
+  await page.getByLabel('Price 2', { exact: true }).fill('50.99')
+
+  for (let i = 0; i < 3; i++) await add.click()
   await expect(add).toHaveCount(0)
   await expect(page.getByLabel('Price 5', { exact: true })).toBeFocused()
   await page.getByRole('button', { name: 'Remove price 5' }).click()
@@ -282,6 +304,10 @@ test('mistakes keep what was typed', async ({ page }) => {
   await expect(page.getByRole('status')).toHaveText('3')
   await expect(page.getByLabel('Plan', { exact: true })).toHaveValue('Dinner')
   await check(page, '8-new-error')
+  await submit.click()
+  await page.waitForURL(/\/p\//)
+  await expect(page.getByRole('radio', { name: '$50' })).toHaveCount(1)
+  await check(page, '8-one-price')
 })
 
 test('large prices fit a small phone, and early results say who answered', async ({
@@ -306,6 +332,7 @@ test('large prices fit a small phone, and early results say who answered', async
   await page.getByLabel('Plan', { exact: true }).fill('Asoebi')
   const first = page.getByLabel('Price 1', { exact: true })
   await first.pressSequentially('100,000,000.50')
+  await page.getByRole('button', { name: 'Add another option' }).click()
   await page.getByLabel('Price 2', { exact: true }).fill('1.200.000')
   await expect(first).toHaveValue('100,000,000')
   expect(

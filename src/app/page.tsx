@@ -68,7 +68,7 @@ const Home = () => (
         aria-labelledby="questions"
       >
         <h2 id="questions" className="text-center puffy text-title">
-          Fair questions
+          Frequently asked questions
         </h2>
         <div className="grid gap-3">
           {QUESTIONS.map(({ question, answer }) => (

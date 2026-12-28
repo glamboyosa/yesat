@@ -39,8 +39,13 @@ export const Shell = ({ children, yes = false, action = 'new' }: Props) => (
       <Link className="py-2.5" href="/privacy">
         Privacy
       </Link>
-      <a className="py-2.5" href="https://www.glamboyosa.xyz/">
-        Made by Osa
+      <a
+        className="py-2.5"
+        href="https://www.glamboyosa.xyz/"
+        target="_blank"
+        rel="noopener"
+      >
+        Made by Osa<span className="sr-only"> (opens in a new tab)</span>
       </a>
     </footer>
   </div>

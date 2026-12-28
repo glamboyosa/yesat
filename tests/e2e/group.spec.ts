@@ -265,7 +265,7 @@ test('mistakes keep what was typed', async ({ page }) => {
   await page.getByRole('button', { name: 'Make the plan' }).click()
   await expect(page.getByText('Two of your prices are the same.')).toBeVisible()
   // Controls that vanish or switch off must not drop the keyboard's place.
-  const add = page.getByRole('button', { name: 'Add a price' })
+  const add = page.getByRole('button', { name: 'Add another option' })
   await add.click()
   await add.click()
   await expect(add).toHaveCount(0)
@@ -273,7 +273,7 @@ test('mistakes keep what was typed', async ({ page }) => {
   await page.getByRole('button', { name: 'Remove price 5' }).click()
   await page.getByRole('button', { name: 'Remove price 4' }).click()
   await expect(
-    page.getByRole('group', { name: 'Prices per person' }),
+    page.getByRole('group', { name: 'Possible prices per person' }),
   ).toBeFocused()
   const fewer = page.getByRole('button', { name: 'One fewer' })
 

@@ -105,7 +105,7 @@ export const NewPlanForm = ({
       >
         <div className="flex items-center justify-between gap-4">
           <span id="prices" className="font-bold">
-            Prices per person
+            Possible prices per person
           </span>
           <select
             className="min-h-11 rounded-md px-2 font-bold"
@@ -205,7 +205,7 @@ export const NewPlanForm = ({
               ])
             }
           >
-            Add a price
+            Add another option
           </Button>
         )}
       </fieldset>

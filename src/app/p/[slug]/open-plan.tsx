@@ -218,8 +218,8 @@ const RecoveryLink = ({ slug }: { slug: string }) => {
     return (
       <div className="grid gap-3">
         <p ref={focusOnMount} tabIndex={-1}>
-          This link moves the plan to another phone or browser. Keep it to
-          yourself.
+          Send this link to yourself. Open it on your other phone, or paste it
+          into My plans in the app. Whoever opens it takes over the plan.
         </p>
         <ShareButton
           path={path}
@@ -231,7 +231,11 @@ const RecoveryLink = ({ slug }: { slug: string }) => {
     )
 
   return (
-    <>
+    <div>
+      <p>
+        This plan is saved only here. To open it in another browser, phone or
+        the app, use its private link.
+      </p>
       <Button
         variant="link"
         size="text"
@@ -246,9 +250,9 @@ const RecoveryLink = ({ slug }: { slug: string }) => {
           })
         }
       >
-        Move this plan to another phone or app
+        Get its private link
       </Button>
       <FormError>{error}</FormError>
-    </>
+    </div>
   )
 }

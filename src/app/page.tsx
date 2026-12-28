@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Demo } from '@/components/demo'
 import { Garland } from '@/components/garland'
+import { Install } from '@/components/install'
 import { Phones } from '@/components/phones'
 import { Shell } from '@/components/shell'
 import { buttonVariants } from '@/components/ui/button'
@@ -56,6 +57,11 @@ const QUESTIONS = [
     answer: 'No. They open the link, type a name and tap a price.',
   },
   {
+    question: 'Is there an app?',
+    answer:
+      'Yes. It installs from your browser, on iPhone, Android or a computer, with no app store. You don’t need it to answer a friend’s plan.',
+  },
+  {
     question: 'Does Yes At collect the money?',
     answer:
       'No. It finds the price, and it’s free. Paying is up to your group.',
@@ -84,6 +90,9 @@ const Home = () => (
       </div>
       <Demo />
       <Phones />
+      <div className="mt-[clamp(88px,14vh,150px)] empty:hidden">
+        <Install />
+      </div>
       <section
         className="mx-auto mt-[clamp(88px,14vh,150px)] grid w-full max-w-[760px] grid-cols-1 gap-9"
         aria-labelledby="questions"

@@ -98,6 +98,7 @@ const guest = async (
   await page.goto(url)
   await page.getByLabel('Your name').fill(name)
   await answer(page, price)
+  await expect(page.getByLabel('Your name')).toBeHidden()
 
   return page
 }
@@ -194,9 +195,7 @@ test('a private link moves the plan to another phone', async ({
 }) => {
   const url = await createPlan(page, 3, ['900'])
   await answer(page, '$900')
-  await page
-    .getByRole('button', { name: 'Move this plan to another phone or app' })
-    .click()
+  await page.getByRole('button', { name: 'Get its private link' }).click()
   await page.evaluate(() => {
     Object.defineProperty(navigator, 'share', {
       value: async (data: { url: string }) => {
@@ -204,7 +203,7 @@ test('a private link moves the plan to another phone', async ({
       },
     })
   })
-  await expect(page.getByText('This link moves the plan')).toBeFocused()
+  await expect(page.getByText('Send this link to yourself.')).toBeFocused()
   await page.getByRole('button', { name: 'Save my private link' }).click()
   await expect(page).toHaveTitle(/\/k\//)
   const link = await page.title()
@@ -218,7 +217,7 @@ test('a private link moves the plan to another phone', async ({
   await phone.waitForURL(url)
   await expect(
     phone.getByRole('button', {
-      name: 'Move this plan to another phone or app',
+      name: 'Get its private link',
     }),
   ).toBeVisible()
   await page.reload()
@@ -231,9 +230,7 @@ test('a pasted private link brings a plan into an installed app', async ({
 }) => {
   const url = await createPlan(page, 3, ['900'])
   await answer(page, '$900')
-  await page
-    .getByRole('button', { name: 'Move this plan to another phone or app' })
-    .click()
+  await page.getByRole('button', { name: 'Get its private link' }).click()
   await page.evaluate(() => {
     // Without a share sheet the button copies the whole message.
     Reflect.deleteProperty(Navigator.prototype, 'share')
@@ -254,19 +251,86 @@ test('a pasted private link brings a plan into an installed app', async ({
   ).newPage()
 
   await app.goto('/plans')
-  await app.getByRole('button', { name: 'Move a plan here' }).click()
+  await app.getByRole('button', { name: 'Add an existing plan' }).click()
   const field = app.getByLabel('Paste the plan’s private link')
   await expect(field).toBeFocused()
   await field.fill(url)
-  await app.getByRole('button', { name: 'Move it here' }).click()
+  await app.getByRole('button', { name: 'Add this plan' }).click()
   await expect(app.getByText('That isn’t a private link.')).toBeVisible()
   await check(app, '13-move-here')
   await field.fill(copied)
-  await app.getByRole('button', { name: 'Move it here' }).click()
+  await app.getByRole('button', { name: 'Add this plan' }).click()
   await app.waitForURL(url)
   await expect(
     app.getByRole('heading', { name: '1 of 3 sealed' }),
   ).toBeVisible()
+})
+
+const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) '
+
+test('each browser is told how to get the app', async ({ browser }) => {
+  const visit = async (userAgent?: string) => {
+    const page = await (
+      await browser.newContext({ ...test.info().project.use, userAgent })
+    ).newPage()
+
+    await page.goto('/plans')
+
+    return page
+  }
+
+  const app = (page: Page) =>
+    page.getByRole('region', { name: 'Get the Yes At app' })
+
+  for (const name of ['Version/18.0', 'CriOS/143.0']) {
+    const page = await visit(`${IPHONE}${name} Mobile Safari/604.1`)
+    await expect(app(page)).toContainText('Tap Share in your browser.')
+    await check(page, '14-app-steps')
+
+    const url = await createPlan(page, 3, ['900'])
+    await answer(page, '$900')
+    await expect(app(page)).toBeVisible()
+    await check(page, '14-organiser')
+
+    const friend = await visit(`${IPHONE}${name} Mobile Safari/604.1`)
+    await friend.goto(url)
+    await friend.getByLabel('Your name').fill('Ben')
+    await answer(friend, '$900')
+    await expect(
+      friend.getByRole('heading', { name: '2 of 3 sealed' }),
+    ).toBeVisible()
+    await expect(app(friend)).toBeHidden()
+  }
+
+  // Browsers inside other apps: Instagram, then one that names nothing.
+  for (const name of ['Instagram 400.0 Safari/604.1', '15E148']) {
+    const page = await visit(`${IPHONE}Mobile ${name}`)
+    await expect(
+      page.getByRole('button', { name: 'Add an existing plan' }),
+    ).toBeVisible()
+    await expect(app(page)).toBeHidden()
+  }
+
+  // Chromium decides for itself when to offer this, so the test sends it.
+  const android = await visit()
+  const install = app(android).getByRole('button', { name: 'Install it' })
+
+  // Resent until the page's own code has loaded and is listening.
+  await expect(async () => {
+    await android.evaluate(() => {
+      const event = new Event('beforeinstallprompt')
+      Object.assign(event, {
+        prompt: async () => {
+          document.title = 'Prompted'
+        },
+      })
+      window.dispatchEvent(event)
+    })
+    await expect(install).toBeVisible({ timeout: 500 })
+  }).toPass()
+  await install.click()
+  await expect(android).toHaveTitle('Prompted')
+  await expect(app(android)).toBeHidden()
 })
 
 test('mistakes keep what was typed, and a repeated price counts once', async ({

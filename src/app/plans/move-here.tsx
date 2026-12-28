@@ -23,8 +23,8 @@ export const MoveHere = () => {
 
   if (!isOpen)
     return (
-      <Button variant="link" size="text" onClick={() => setIsOpen(true)}>
-        Move a plan here
+      <Button variant="outline" onClick={() => setIsOpen(true)}>
+        Add an existing plan
       </Button>
     )
 
@@ -34,7 +34,7 @@ export const MoveHere = () => {
 
     if (!slug || !secret) {
       setError(
-        'That isn’t a private link. Open the plan where you made it and tap “Move this plan”.',
+        'That isn’t a private link. Open the plan where you made it and tap “Get its private link”.',
       )
 
       return
@@ -69,7 +69,7 @@ export const MoveHere = () => {
       <p>The phone or browser you used before will stop being the organiser.</p>
       <FormError>{error}</FormError>
       <Button type="submit" disabled={isPending} focusableWhenDisabled>
-        Move it here
+        Add this plan
       </Button>
     </form>
   )

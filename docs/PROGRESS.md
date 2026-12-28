@@ -8,7 +8,8 @@ Launched means a real group of at least three finishes a plan on their own phone
 - [x] Create a plan with 1 to 5 prices for 3 to 30 people
 - [x] Answer privately, change an answer until results open
 - [x] Results open when the group is full, or early with 3 answers
-- [x] Saved plans, and a private link that moves a plan to another phone
+- [x] Saved plans, and a private link that opens a plan on another phone or in the app
+- [x] An app card on the home page, My plans and the organiser's plan, with steps for each browser
 - [x] Share previews, daily cleanup, rate limits
 - [x] Notifications when results open
 - [x] Visits and new plans counted per tagged link, remembered for 30 days
@@ -38,7 +39,7 @@ Launched means a real group of at least three finishes a plan on their own phone
 | Next.js, Tailwind and shadcn on Base UI | A known stack leaves more of launch week for the product |
 | Notifications say only that results are open | Lock screens are not private |
 | Notification addresses are deleted once used | They have no other purpose |
-| Guests never see the install prompt | They only came to answer |
+| Guests don't see the app card on a friend's plan | They only came to answer |
 | DynaPuff for headlines and prices, Nunito for everything else | Playful, and it draws ₦ properly. Nunito covers Yoruba letters DynaPuff lacks |
 | Landing page motion follows a tap, a pointer or arrival, never scrolling | Movement nobody caused gets in the way of reading |
 | The organiser can't remove answers | They could swap real people for fakes and read one friend's number |
@@ -54,5 +55,5 @@ Launched means a real group of at least three finishes a plan on their own phone
 
 - One person can answer twice from different browsers and work out more than they should. Without accounts nothing stops this fully. Names show before results open and in the shared result.
 - iPhones only allow notifications once Yes At is on the home screen. That is Apple's rule.
-- The home screen app gets a copy of Safari's cookie once, from iOS 17.2. On older iPhones, or for plans made in Safari later, the organiser pastes a private link into My plans. Guests keep using the link in their chat.
+- The home screen app gets a copy of Safari's cookie once, from iOS 17.2. Other iPhone browsers don't promise that. For them, on older iPhones, or for plans made in Safari later, the organiser pastes a private link into My plans. Guests keep using the link in their chat.
 - After blocking and allowing notifications, a plan shows the notify button again when the person comes back to it. Until they tap it, nothing arrives.

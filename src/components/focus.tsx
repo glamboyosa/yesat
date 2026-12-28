@@ -5,12 +5,12 @@ import { useEffect, useRef } from 'react'
 /** A stable ref, so it runs once when the element appears. */
 export const focusOnMount = (element: HTMLElement | null) => element?.focus()
 
-export const focusHeading = () => {
+export const focusHeading = (options?: FocusOptions) => {
   const heading = document.querySelector('h1')
 
   if (!heading) return
   heading.tabIndex = -1
-  heading.focus()
+  heading.focus(options)
 }
 
 /**

@@ -65,7 +65,7 @@ const Plans = async () => {
           Start a plan
         </Link>
         <MoveHere />
-        {plans.some((plan) => plan.isOrganiser) && <Install />}
+        <Install />
       </Column>
     </Shell>
   )

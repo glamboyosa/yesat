@@ -1,0 +1,306 @@
+@import 'tailwindcss';
+
+/*
+ * Yes At. Everything is a price tag, in ink on cool white.
+ * Green appears only where there is a yes.
+ */
+:root {
+  color-scheme: light;
+  --background: oklch(0.945 0.004 240);
+  --foreground: oklch(0.17 0.006 250);
+  --card: oklch(1 0 0);
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
+  --primary: var(--foreground);
+  --primary-foreground: oklch(1 0 0);
+  --muted-foreground: oklch(0.45 0.008 250);
+  --border: oklch(0.82 0.006 250);
+  --input: oklch(0.6 0.008 250);
+  --ring: var(--foreground);
+  --destructive: oklch(0.52 0.2 27);
+  --yes: oklch(0.83 0.215 148);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-destructive: var(--destructive);
+  --color-yes: var(--yes);
+
+  --font-sans: var(--font-archivo), system-ui, sans-serif;
+
+  --text-headline: clamp(3.5rem, 16vw, 6.5rem);
+  --text-title: clamp(2.75rem, 11vw, 4.5rem);
+  --text-subtitle: clamp(2.25rem, 8vw, 3rem);
+}
+
+@theme {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+
+  --animate-rise: rise 420ms var(--ease-out);
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+}
+
+/* One family, two widths. Condensed black is for prices and headlines. */
+@utility condensed {
+  font-weight: 900;
+  font-stretch: 62%;
+  letter-spacing: -0.015em;
+  line-height: 0.88;
+  word-spacing: 0.05em;
+  font-variant-numeric: tabular-nums;
+  text-wrap: balance;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    -webkit-tap-highlight-color: transparent;
+    @apply bg-background;
+  }
+  body {
+    @apply overflow-x-clip bg-background text-[1.0625rem] leading-normal text-foreground antialiased;
+  }
+  button,
+  a,
+  input,
+  label,
+  select {
+    touch-action: manipulation;
+  }
+  button,
+  label,
+  select {
+    @apply cursor-pointer select-none;
+  }
+  ::selection {
+    @apply bg-primary text-primary-foreground;
+  }
+  :focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 3px;
+  }
+  /* These take focus from code, so screen readers follow a change on screen. */
+  [tabindex='-1']:focus-visible {
+    outline: none;
+  }
+}
+
+/* The parts Tailwind has no words for: cut corners, punched holes, string. */
+@layer components {
+  /* Sits behind the headline so the line above can hang over it. */
+  h1:has(.yes-word) {
+    isolation: isolate;
+  }
+  .yes-word {
+    position: relative;
+    z-index: -1;
+    display: inline-block;
+    margin-bottom: -0.1em;
+    padding: 0.04em 0.16em 0.2em 0.42em;
+    background: var(--yes);
+    clip-path: polygon(
+      0.18em 0,
+      100% 0,
+      100% 100%,
+      0.18em 100%,
+      0 calc(100% - 0.18em),
+      0 0.18em
+    );
+    mask: radial-gradient(circle 0.065em at 0.22em 50%, #0000 94%, #000);
+  }
+
+  /* The wrapper carries the shadow, which the cut corners would clip off. */
+  .tag-shadow {
+    display: block;
+    filter: drop-shadow(0 1px 1px oklch(0.17 0.006 250 / 0.14))
+      drop-shadow(0 6px 12px oklch(0.17 0.006 250 / 0.08));
+  }
+  .tag {
+    position: relative;
+    isolation: isolate;
+    min-height: 92px;
+    display: flex;
+    align-items: center;
+    padding-left: 56px;
+    background: var(--card);
+    clip-path: polygon(
+      20px 0,
+      100% 0,
+      100% 100%,
+      20px 100%,
+      0 calc(100% - 20px),
+      0 20px
+    );
+    mask: radial-gradient(circle 8px at 29px 50%, #0000 96%, #000);
+  }
+  .tag-top {
+    clip-path: polygon(
+      var(--cut) 0,
+      calc(100% - var(--cut)) 0,
+      100% var(--cut),
+      100% 100%,
+      0 100%,
+      0 var(--cut)
+    );
+    mask: radial-gradient(
+      circle var(--hole) at 50% var(--hole-top),
+      #0000 95%,
+      #000
+    );
+  }
+
+  .rung .tag::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--yes);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 200ms var(--ease-out);
+  }
+  .rung[data-yes='true'] .tag::before {
+    transform: none;
+    transition: transform 380ms var(--ease-out) calc(var(--step) * 45ms);
+  }
+  .stamp {
+    opacity: 0;
+    transform: rotate(-8deg) scale(1.3);
+    transition:
+      opacity 100ms ease,
+      transform 140ms var(--ease-out);
+  }
+  .rung[data-yes='true'] .stamp {
+    opacity: 1;
+    transform: rotate(-8deg);
+    transition:
+      opacity 120ms ease,
+      transform 260ms var(--ease-out);
+    transition-delay: calc(var(--step) * 45ms + 90ms);
+  }
+
+  /* Sealed answers. Each cell draws its own length of string. */
+  .hung {
+    position: relative;
+    width: calc(100% - 10px);
+    max-width: 96px;
+    height: 96px;
+    margin-top: 12px;
+    transform-origin: 50% -12px;
+    transform: rotate(var(--tilt, 0deg));
+  }
+  .hung::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: -12px;
+    height: 27px;
+    border-left: 2px solid var(--foreground);
+  }
+  .hung.waiting::before {
+    height: 12px;
+    border-color: var(--input);
+  }
+  .hung:not(.waiting) {
+    animation: hang 900ms var(--ease-out) backwards;
+    animation-delay: calc(var(--i) * 45ms);
+  }
+
+  /* The reveal */
+  .flood {
+    position: relative;
+    isolation: isolate;
+  }
+  .flood::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--yes);
+    animation: flood 800ms var(--ease-in-out) backwards;
+  }
+  .swing {
+    max-width: 100%;
+    transform-origin: 50% -32px;
+    transform: rotate(-3deg);
+    animation: swing 1500ms 350ms var(--ease-out) backwards;
+  }
+}
+
+@keyframes hang {
+  from {
+    opacity: 0;
+    transform: translateY(-14px) rotate(calc(var(--tilt) * -4));
+  }
+  45% {
+    opacity: 1;
+    transform: rotate(calc(var(--tilt) * 2.4));
+  }
+  70% {
+    transform: rotate(calc(var(--tilt) * -0.6));
+  }
+}
+@keyframes flood {
+  from {
+    clip-path: circle(0 at 50% 260px);
+  }
+  to {
+    clip-path: circle(150% at 50% 260px);
+  }
+}
+@keyframes swing {
+  from {
+    opacity: 0;
+    transform: translateY(-40px) rotate(13deg);
+  }
+  30% {
+    opacity: 1;
+    transform: rotate(-11deg);
+  }
+  55% {
+    transform: rotate(3deg);
+  }
+  78% {
+    transform: rotate(-5deg);
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-property: opacity, background-color !important;
+    transition-delay: 0ms !important;
+  }
+  .hung:not(.waiting),
+  .flood::before,
+  .swing,
+  .animate-rise {
+    animation: fade 200ms ease !important;
+  }
+}

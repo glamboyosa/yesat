@@ -1,0 +1,372 @@
+import { writeFile } from 'node:fs/promises'
+import { createRequire } from 'node:module'
+import { expect, test, type Browser, type Page } from '@playwright/test'
+
+const axePath = createRequire(import.meta.url).resolve('axe-core/axe.min.js')
+
+declare global {
+  interface Window {
+    axe: typeof import('axe-core')
+  }
+}
+
+const SHOTS = process.env.SHOTS_DIR
+
+const check = async (page: Page, name: string) => {
+  // Contrast can only be judged once entrance animations have settled.
+  await page.evaluate(() =>
+    Promise.all(
+      document.getAnimations().map((a) => a.finished.catch(() => null)),
+    ),
+  )
+
+  if (SHOTS)
+    await page.screenshot({
+      path: `${SHOTS}/${test.info().project.name}-${name}.png`,
+      fullPage: true,
+    })
+  // Next streams the title in after a refresh. This fails if it never lands.
+  await expect(page).toHaveTitle(/Yes At/)
+  await page.addScriptTag({ path: axePath })
+
+  const problems = await page.evaluate(async () => {
+    const { violations } = await window.axe.run({
+      runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'],
+    })
+
+    return violations.map((v) => `${v.id}: ${v.nodes[0]!.html}`)
+  })
+
+  expect(problems, name).toEqual([])
+
+  const overflow = await page.evaluate(
+    () =>
+      document.documentElement.scrollWidth -
+      document.documentElement.clientWidth,
+  )
+
+  expect(overflow, `${name} scrolls sideways`).toBe(0)
+}
+
+const createPlan = async (page: Page, people: number, prices: string[]) => {
+  await page.goto('/new')
+  await page.getByLabel('Plan', { exact: true }).fill('Test trip to the lake')
+  // The live site picks a currency from the visitor's country.
+  await page.getByLabel('Currency').selectOption('USD')
+
+  for (const [index, price] of prices.entries())
+    await page.getByLabel(`Price ${index + 1}`, { exact: true }).fill(price)
+  await page.getByLabel('What the price covers').fill('House and food')
+
+  for (let size = 6; size > people; size--)
+    await page.getByRole('button', { name: 'One fewer' }).click()
+  await page.getByLabel('Your name').fill('Ana')
+  await page.getByRole('button', { name: 'Make the plan' }).click()
+  await page.waitForURL(/\/p\//)
+
+  return page.url()
+}
+
+const answer = async (page: Page, price: string) => {
+  await page.getByRole('radio', { name: price }).check({ force: true })
+  await page.getByRole('button', { name: 'Seal my answer' }).click()
+}
+
+const guest = async (
+  browser: Browser,
+  url: string,
+  name: string,
+  price: string,
+) => {
+  const page = await (
+    await browser.newContext(test.info().project.use)
+  ).newPage()
+
+  await page.goto(url)
+  await page.getByLabel('Your name').fill(name)
+  await answer(page, price)
+
+  return page
+}
+
+test('a group finds its price without anyone seeing a number', async ({
+  page,
+  browser,
+}) => {
+  await page.goto('/')
+  await check(page, '1-home')
+  const url = await createPlan(page, 5, ['900', '600', '350'])
+  await check(page, '2-answer')
+  await answer(page, '$900')
+  await expect(
+    page.getByRole('heading', { name: '1 of 5 sealed' }),
+  ).toBeVisible()
+
+  await guest(browser, url, 'Ben', '$900')
+  await guest(browser, url, 'Cal', '$600')
+  const last = await guest(browser, url, 'Dee', '$900')
+  await expect(
+    last.getByRole('heading', { name: '4 of 5 sealed' }),
+  ).toBeVisible()
+  // Everything the browser was sent, not only what is drawn.
+  expect(await (await last.request.get(url)).text()).not.toMatch(
+    /"limit\\?":600/,
+  )
+  await check(last, '3-waiting')
+
+  await guest(browser, url, 'Eve', '$900')
+  // Ana's phone catches up without a reload.
+  await expect(
+    page.getByRole('heading', { name: 'Everyone’s a yes at $600' }),
+  ).toBeVisible({ timeout: 15_000 })
+  await expect(
+    page.getByRole('listitem').filter({ hasText: '$900' }),
+  ).toContainText('Works for most')
+  await check(page, '4-results')
+
+  await page.goto('/plans')
+  await expect(
+    page.getByRole('link', { name: /Test trip to the lake.*\$600/ }),
+  ).toBeVisible()
+  await check(page, '5-plans')
+})
+
+test('the organiser opens early and learns no price works', async ({
+  page,
+  browser,
+}) => {
+  const url = await createPlan(page, 4, ['1200000', '800', '500'])
+  await answer(page, '$1,200,000')
+  await guest(browser, url, 'Ben', '$800')
+  const none = await guest(browser, url, 'Cal', 'None of these work for me')
+  await expect(
+    none.getByRole('heading', { name: '3 of 4 sealed' }),
+  ).toBeVisible()
+  await expect(
+    none.getByRole('button', { name: 'Open results now' }),
+  ).toHaveCount(0)
+
+  await page
+    .getByRole('button', { name: 'Open results now' })
+    .click({ timeout: 15_000 })
+  await check(page, '6-open-early')
+  await page.getByRole('button', { name: 'Open results', exact: true }).click()
+  // The button is gone, so focus follows to the new heading.
+  await expect(
+    page.getByRole('heading', { name: 'No price works for everyone' }),
+  ).toBeFocused()
+  await expect(
+    page.getByText('3 of 4 answered: Ana, Ben, and Cal.'),
+  ).toBeVisible()
+  await check(page, '7-no-match')
+})
+
+test('a private link moves the plan to another phone', async ({
+  page,
+  browser,
+}) => {
+  const url = await createPlan(page, 3, ['900'])
+  await answer(page, '$900')
+  await page
+    .getByRole('button', { name: 'Move this plan to another phone' })
+    .click()
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'share', {
+      value: async (data: { url: string }) => {
+        document.title = data.url
+      },
+    })
+  })
+  await expect(page.getByText('This link moves the plan')).toBeFocused()
+  await page.getByRole('button', { name: 'Save my private link' }).click()
+  await expect(page).toHaveTitle(/\/k\//)
+  const link = await page.title()
+
+  const phone = await (
+    await browser.newContext(test.info().project.use)
+  ).newPage()
+
+  await phone.goto(link)
+  await phone.getByRole('button', { name: 'Move it here' }).click()
+  await phone.waitForURL(url)
+  await expect(
+    phone.getByRole('button', { name: 'Move this plan to another phone' }),
+  ).toBeVisible()
+  await page.reload()
+  await expect(page.getByLabel('Your name')).toBeVisible()
+})
+
+test('mistakes keep what was typed', async ({ page }) => {
+  await page.goto('/new')
+  await page.getByLabel('Plan', { exact: true }).fill('Dinner')
+  await page.getByLabel('Price 1', { exact: true }).fill('50')
+  await page.getByLabel('Price 2', { exact: true }).fill('50.99')
+  await page.getByLabel('Your name').fill('Ana')
+  await page.getByRole('button', { name: 'Make the plan' }).click()
+  await expect(page.getByText('Two of your prices are the same.')).toBeVisible()
+  // Controls that vanish or switch off must not drop the keyboard's place.
+  const add = page.getByRole('button', { name: 'Add a price' })
+  await add.click()
+  await add.click()
+  await expect(add).toHaveCount(0)
+  await expect(page.getByLabel('Price 5', { exact: true })).toBeFocused()
+  await page.getByRole('button', { name: 'Remove price 5' }).click()
+  await page.getByRole('button', { name: 'Remove price 4' }).click()
+  await expect(
+    page.getByRole('group', { name: 'Prices per person' }),
+  ).toBeFocused()
+  const fewer = page.getByRole('button', { name: 'One fewer' })
+
+  for (let i = 0; i < 4; i++) await fewer.click({ force: true })
+  await expect(fewer).toBeFocused()
+  await expect(page.getByRole('status')).toHaveText('3')
+  await expect(page.getByLabel('Plan', { exact: true })).toHaveValue('Dinner')
+  await check(page, '8-new-error')
+})
+
+test('large prices fit a small phone, and early results say who answered', async ({
+  page,
+  browser,
+}) => {
+  const small = { width: 320, height: 640 }
+
+  const fits = async (target: Page, text: string) => {
+    for (const element of await target.getByText(text, { exact: true }).all()) {
+      const box = await element.boundingBox()
+      expect(box!.x).toBeGreaterThanOrEqual(0)
+      expect(box!.x + box!.width).toBeLessThanOrEqual(small.width)
+    }
+  }
+
+  await page.setViewportSize(small)
+  await page.goto('/')
+  await check(page, '9-small-home')
+  await page.goto('/new')
+  await page.getByLabel('Currency').selectOption('NGN')
+  await page.getByLabel('Plan', { exact: true }).fill('Asoebi')
+  const first = page.getByLabel('Price 1', { exact: true })
+  await first.pressSequentially('100,000,000.50')
+  await page.getByLabel('Price 2', { exact: true }).fill('1.200.000')
+  await expect(first).toHaveValue('100,000,000')
+  expect(
+    await first.evaluate((input) => input.scrollWidth - input.clientWidth),
+  ).toBeLessThanOrEqual(0)
+  await page.getByLabel('Your name').fill('Ana')
+  await check(page, '9-small-new')
+  await page.getByRole('button', { name: 'Make the plan' }).click()
+  await page.waitForURL(/\/p\//)
+  await expect(page.getByText('Prices are per person, in NGN.')).toBeVisible()
+  await page.getByRole('radio', { name: '₦100,000,000' }).check({ force: true })
+  await fits(page, '₦100,000,000')
+  await fits(page, 'Yes')
+  await check(page, '10-small-answer')
+  await answer(page, '₦100,000,000')
+  await expect(page.getByRole('heading', { level: 1 })).toBeFocused()
+
+  await guest(browser, page.url(), 'Ben', '₦1,200,000')
+
+  const cal = await (
+    await browser.newContext(test.info().project.use)
+  ).newPage()
+
+  await cal.goto(page.url())
+  await expect(cal.getByText('Already answered: Ana and Ben.')).toBeVisible()
+  await cal.getByLabel('Your name').fill('Cal')
+  await answer(cal, '₦100,000,000')
+
+  await page
+    .getByRole('button', { name: 'Open results now' })
+    .click({ timeout: 15_000 })
+  await page.getByRole('button', { name: 'Open results', exact: true }).click()
+  await expect(
+    page.getByRole('heading', {
+      name: 'Everyone who answered is a yes at ₦1,200,000',
+    }),
+  ).toBeVisible()
+  await expect(page.getByText('Works for all who answered')).toBeVisible()
+
+  if (SHOTS)
+    await writeFile(
+      `${SHOTS}/${test.info().project.name}-og.png`,
+      await (await page.request.get(`${page.url()}/opengraph-image`)).body(),
+    )
+  await check(page, '11-small-results')
+  await fits(page, '₦1,200,000')
+})
+
+test('someone who asks is notified, and a tagged link is counted once', async ({
+  page,
+  context,
+}) => {
+  // Headless browsers can't reach a push service, so only that step is faked.
+  await context.addInitScript(() => {
+    Object.defineProperty(Notification, 'permission', {
+      get: () => 'granted',
+      configurable: true,
+    })
+    Notification.requestPermission = async () => 'granted'
+    PushManager.prototype.subscribe = async () => {
+      const endpoint = 'https://fcm.googleapis.com/fcm/send/test'
+
+      return Object.defineProperties(
+        Object.create(PushSubscription.prototype),
+        {
+          endpoint: { value: endpoint },
+          toJSON: {
+            value: () => ({ endpoint, keys: { p256dh: 'a', auth: 'b' } }),
+          },
+        },
+      )
+    }
+  })
+  const actions: string[] = []
+  page.on('request', (request) => {
+    if (request.method() === 'POST') actions.push(request.postData() ?? '')
+  })
+  await page.goto('/?utm_source=test-link')
+  await expect.poll(() => actions.join()).toContain('test-link')
+  await page.reload()
+  await createPlan(page, 3, ['900'])
+  expect(actions.filter((body) => body === '["test-link"]')).toHaveLength(1)
+  expect(actions.at(-1)).toContain('test-link')
+
+  await answer(page, '$900')
+  await page
+    .getByRole('button', { name: 'Notify me when results open' })
+    .click()
+  await expect(
+    page.getByText('We’ll notify you when results open.'),
+  ).toBeFocused()
+  await check(page, '12-notify')
+  await page.reload()
+  await expect(
+    page.getByText('We’ll notify you when results open.'),
+  ).toBeVisible()
+
+  // Blocking notifications later must not leave a promise we can't keep.
+  await page.addInitScript(() => {
+    Object.defineProperty(Notification, 'permission', { get: () => 'denied' })
+  })
+  await page.reload()
+  await expect(
+    page.getByRole('button', { name: 'Notify me when results open' }),
+  ).toBeVisible()
+})
+
+test('a tagged link still opens when the browser blocks storage', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'sessionStorage', {
+      get: () => {
+        throw new DOMException('Blocked', 'SecurityError')
+      },
+    })
+  })
+  await createPlan(page, 3, ['900'])
+  await page.goto('/?utm_source=test-link')
+  await page.getByRole('link', { name: 'Start a plan' }).click()
+  await expect(
+    page.getByRole('heading', { name: 'What are you planning?' }),
+  ).toBeVisible()
+})

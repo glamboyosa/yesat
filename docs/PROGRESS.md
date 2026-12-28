@@ -1,0 +1,45 @@
+# Yes At: progress and decisions
+
+Launch deadline: Thursday 31 December 2026, 11:59 PM WAT.
+Launched means a real group of at least three finishes a plan on their own phones on the live site.
+
+## Works
+
+- [x] Create a plan with 1 to 5 prices for 3 to 30 people
+- [x] Answer privately, change an answer until results open
+- [x] Results open when the group is full, or early with 3 answers
+- [x] Saved plans, and a private link that moves a plan to another phone
+- [x] Share previews, daily cleanup, rate limits
+- [x] Notifications when results open
+- [x] Visits and new plans counted per tagged link
+- [x] Live at yesat.glamboyosa.xyz since 28 December
+
+## Before launch
+
+- [ ] Test on a real iPhone and a real Android phone, including installation
+- [ ] Receive a notification on both phones
+- [ ] Launch posts
+
+## Decisions
+
+| Decision | Why |
+| --- | --- |
+| Nobody sees a limit, including the organiser | It is the reason to use this over a poll |
+| Results are bands, never counts | Exact counts reveal people in small groups |
+| Three or four answers only show "everyone" or "not everyone" | "Most" would point at one person |
+| Limits are erased in the transaction that opens results | Nothing is left to leak |
+| Early results name who answered and speak only for them | The rest of the group never agreed |
+| No accounts; a cookie remembers the device | Guests should answer in seconds |
+| Closed plans last 30 days, unopened plans 90 | Old plans should not pile up |
+| Failed queries log an error code only | Database messages include names and limits |
+| Next.js, Tailwind and shadcn on Base UI | A known stack leaves more of launch week for the product |
+| Notifications say only that results are open | Lock screens are not private |
+| Notification addresses are deleted once used | They have no other purpose |
+| Guests never see the install prompt | They only came to answer |
+
+## Known limits
+
+- One person can answer twice from different browsers and work out more than they should.
+- iPhones only allow notifications once Yes At is on the home screen.
+- iPhone home screen apps copy Safari's cookie once. This still needs a real-device test.
+- Someone who blocks notifications and then allows them again is told they will be notified, but the old request no longer works.

@@ -1,0 +1,71 @@
+'use client'
+
+import { formatMoney, type Currency } from '@/lib/money'
+import { NONE } from '@/lib/results'
+
+type Props = {
+  question: string
+  prices: number[]
+  currency: Currency
+  limit: number | null
+  onChange: (limit: number) => void
+}
+
+/** Saying yes to a price says yes to every price below it. */
+export const PriceLadder = ({
+  question,
+  prices,
+  currency,
+  limit,
+  onChange,
+}: Props) => (
+  <fieldset className="grid min-w-0 grid-cols-1 gap-2.5">
+    <legend className="mb-4.5 text-subtitle condensed">{question}</legend>
+    {prices.map((amount, index) => {
+      const chosen = prices.indexOf(limit ?? -1)
+      const price = formatMoney(amount, currency)
+
+      return (
+        <label
+          key={amount}
+          className="rung block rounded-lg transition-transform duration-150 ease-out active:scale-[0.98] has-focus-visible:outline-3 has-focus-visible:outline-offset-4 has-focus-visible:outline-ring"
+          data-yes={limit !== null && amount <= limit}
+          style={{
+            '--step': Math.max(0, index - chosen),
+            // Long prices shrink so the stamp still fits beside them.
+            '--fit': `${119 / price.length}vw`,
+          }}
+        >
+          <input
+            className="sr-only"
+            type="radio"
+            name="limit"
+            required
+            checked={limit === amount}
+            onChange={() => onChange(amount)}
+          />
+          <span className="tag-shadow">
+            <span className="tag justify-between gap-3 pr-5">
+              <span className="text-[length:min(4rem,14vw,var(--fit))] condensed">
+                {price}
+              </span>
+              <span className="stamp text-[2rem] condensed" aria-hidden="true">
+                Yes
+              </span>
+            </span>
+          </span>
+        </label>
+      )
+    })}
+    <label className="flex min-h-14 items-center gap-3 rounded-lg px-4.5 font-semibold">
+      <input
+        className="size-5.5 accent-primary"
+        type="radio"
+        name="limit"
+        checked={limit === NONE}
+        onChange={() => onChange(NONE)}
+      />
+      None of these work for me
+    </label>
+  </fieldset>
+)

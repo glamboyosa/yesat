@@ -1,12 +1,13 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
+import { cookies } from 'next/headers'
 import { after } from 'next/server'
 import type { z } from 'zod'
+import { parseSource, SOURCE_COOKIE } from '@/lib/source'
 import {
   answerInput,
   planInput,
-  sourceInput,
   subscriptionInput,
   type AnswerInput,
   type PlanInput,
@@ -23,6 +24,7 @@ import {
 } from '@/server/plans'
 import { announceResults, subscribe } from '@/server/push'
 import { enforceRateLimit } from '@/server/rate-limit'
+import { alertFounder } from '@/server/source-alert'
 import { countSource } from '@/server/sources'
 
 export type Outcome<T = null> =
@@ -68,7 +70,6 @@ const parse = <T extends z.ZodType>(
 
 export const createPlanAction = async (
   input: PlanInput,
-  source: string | null,
 ): Promise<Outcome<string>> =>
   attempt(async () => {
     const plan = parse(planInput, input)
@@ -76,9 +77,15 @@ export const createPlanAction = async (
     await enforceRateLimit(`create-device:${device}`, 10, HOUR)
     await enforceRateLimit(`create-net:${await networkKey()}`, 30, HOUR)
     const slug = await createPlan(plan, device)
-    const tag = sourceInput.safeParse(source)
+    const source = parseSource((await cookies()).get(SOURCE_COOKIE)?.value)
 
-    if (tag.success) afterReply(() => countSource(tag.data, 'created'))
+    if (source)
+      afterReply(async () => {
+        await countSource(source, 'created')
+        await alertFounder(`Yes At plan from ${source}`, [
+          `Someone who came from ${source} made a plan.`,
+        ])
+      })
 
     return slug
   })
@@ -120,15 +127,6 @@ export const notifyAction = async (
     const subscription = parse(subscriptionInput, input)
     await enforceRateLimit(`notify-net:${await networkKey()}`, 120, HOUR)
     await subscribe(slug, await ensureDevice(), subscription)
-
-    return null
-  })
-
-export const countVisitAction = async (input: string): Promise<Outcome> =>
-  attempt(async () => {
-    const source = parse(sourceInput, input)
-    await enforceRateLimit(`visit-net:${await networkKey()}`, 60, HOUR)
-    await countSource(source, 'visit')
 
     return null
   })

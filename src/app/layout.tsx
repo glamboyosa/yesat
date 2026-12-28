@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 import { DynaPuff, Nunito } from 'next/font/google'
 import type { ReactNode } from 'react'
-import { CountVisit } from '@/components/count-visit'
+import { Analytics } from '@/components/analytics'
 import { InstallListener } from '@/components/install'
 import './globals.css'
 
@@ -48,7 +48,7 @@ const RootLayout = ({ children }: { children: ReactNode }) => (
     <body>
       {children}
       <InstallListener />
-      <CountVisit />
+      <Analytics />
     </body>
   </html>
 )

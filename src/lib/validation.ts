@@ -51,8 +51,6 @@ export const answerInput = z.object({
 
 export type AnswerInput = z.infer<typeof answerInput>
 
-export const sourceInput = z.string().regex(/^[a-z0-9_.-]{1,40}$/i)
-
 /** The server posts to this address, so only real push services are allowed. */
 const PUSH_HOSTS =
   /^(fcm\.googleapis\.com|([a-z0-9-]+\.)*(push\.apple\.com|push\.services\.mozilla\.com|notify\.windows\.com))$/

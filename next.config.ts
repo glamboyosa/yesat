@@ -2,6 +2,20 @@ import type { NextConfig } from 'next'
 
 const config: NextConfig = {
   poweredByHeader: false,
+  rewrites: async () => ({
+    // LinkedIn can't play a preview video and drops the image beside one.
+    beforeFiles: [
+      {
+        source: '/',
+        has: [
+          { type: 'header', key: 'user-agent', value: '.*LinkedInBot.*' },
+        ],
+        destination: '/linkedin',
+      },
+    ],
+    afterFiles: [],
+    fallback: [],
+  }),
   headers: async () => [
     {
       source: '/:path*',

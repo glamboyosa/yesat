@@ -1,9 +1,30 @@
+import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Demo } from '@/components/demo'
 import { Garland } from '@/components/garland'
 import { Phones } from '@/components/phones'
 import { Shell } from '@/components/shell'
 import { buttonVariants } from '@/components/ui/button'
+
+const video = `${process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3040'}/share.mp4`
+
+export const metadata: Metadata = {
+  alternates: { canonical: '/' },
+  openGraph: {
+    siteName: 'Yes At',
+    type: 'website',
+    url: '/',
+    videos: [
+      {
+        url: video,
+        secureUrl: video,
+        type: 'video/mp4',
+        width: 1200,
+        height: 630,
+      },
+    ],
+  },
+}
 
 const QUESTIONS = [
   {

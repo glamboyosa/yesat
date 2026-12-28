@@ -15,7 +15,6 @@ import {
   type Currency,
 } from '@/lib/money'
 import { MIN_GROUP } from '@/lib/results'
-import { readSource } from '@/lib/source'
 import { MAX_GROUP, MAX_PRICES } from '@/lib/validation'
 
 const group = (text: string) => {
@@ -52,20 +51,17 @@ export const NewPlanForm = ({
     if (isPending) return
     setError('')
     startTransition(async () => {
-      const outcome = await createPlanAction(
-        {
-          title,
-          covers,
-          organiserName,
-          currency,
-          groupSize,
-          prices: prices
-            .map((price) => toWholeDigits(price.text))
-            .filter(Boolean)
-            .map(Number),
-        },
-        readSource(),
-      )
+      const outcome = await createPlanAction({
+        title,
+        covers,
+        organiserName,
+        currency,
+        groupSize,
+        prices: prices
+          .map((price) => toWholeDigits(price.text))
+          .filter(Boolean)
+          .map(Number),
+      })
 
       if (outcome.ok) router.push(`/p/${outcome.value}`)
       else setError(outcome.error)

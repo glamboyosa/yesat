@@ -6,7 +6,7 @@ export const Input = ({ className, ...props }: ComponentProps<'input'>) => (
   <InputPrimitive
     data-slot="input"
     className={cn(
-      'min-h-14 w-full min-w-0 rounded-md border-[1.5px] border-input bg-card px-4 text-lg placeholder:text-muted-foreground focus-visible:border-ring focus-visible:outline-offset-0',
+      'field min-h-16 w-full min-w-0 rounded-[22px] border-2 border-primary bg-card px-5 puffy text-xl leading-normal placeholder:text-input',
       className,
     )}
     {...props}

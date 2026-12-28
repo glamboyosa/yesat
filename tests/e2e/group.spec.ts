@@ -383,10 +383,7 @@ test('large prices fit a small phone, and early results say who answered', async
   await check(page, '11-wide-results')
 })
 
-test('someone who asks is notified, and a tagged link is counted once', async ({
-  page,
-  context,
-}) => {
+test('someone who asks is notified', async ({ page, context }) => {
   // Headless browsers can't reach a push service, so only that step is faked.
   await context.addInitScript(() => {
     Object.defineProperty(Notification, 'permission', {
@@ -407,17 +404,7 @@ test('someone who asks is notified, and a tagged link is counted once', async ({
     PushManager.prototype.subscribe = async () => fake()
     PushManager.prototype.getSubscription = async () => fake()
   })
-  const actions: string[] = []
-  page.on('request', (request) => {
-    if (request.method() === 'POST') actions.push(request.postData() ?? '')
-  })
-  await page.goto('/?utm_source=test-link')
-  await expect.poll(() => actions.join()).toContain('test-link')
-  await page.reload()
   await createPlan(page, 3, ['900'])
-  expect(actions.filter((body) => body === '["test-link"]')).toHaveLength(1)
-  expect(actions.at(-1)).toContain('test-link')
-
   await answer(page, '$900')
   await page
     .getByRole('button', { name: 'Notify me when results open' })
@@ -472,22 +459,20 @@ test('someone who asks is notified, and a tagged link is counted once', async ({
   await expect(notify).toBeVisible({ timeout: 15_000 })
 })
 
-test('a tagged link still opens when the browser blocks storage', async ({
+test('a browser keeps the first tagged link it arrives from', async ({
   page,
+  context,
 }) => {
-  await page.addInitScript(() => {
-    Object.defineProperty(window, 'sessionStorage', {
-      get: () => {
-        throw new DOMException('Blocked', 'SecurityError')
-      },
-    })
-  })
-  await createPlan(page, 3, ['900'])
+  const source = async () =>
+    (await context.cookies()).find(({ name }) => name === 'yesat_ref')?.value
+
+  await page.goto('/')
+  expect(await source()).toBeUndefined()
   await page.goto('/?utm_source=test-link')
-  await page.getByRole('link', { name: 'Start a plan' }).first().click()
-  await expect(
-    page.getByRole('heading', { name: 'What are you planning?' }),
-  ).toBeVisible()
+  expect(await source()).toBe('test-link')
+  await page.goto('/?utm_source=test-later')
+  await createPlan(page, 3, ['900'])
+  expect(await source()).toBe('test-link')
 })
 
 test('the landing page demo, phones and questions respond', async ({

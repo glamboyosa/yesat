@@ -11,13 +11,16 @@ Launched means a real group of at least three finishes a plan on their own phone
 - [x] Saved plans, and a private link that moves a plan to another phone
 - [x] Share previews, daily cleanup, rate limits
 - [x] Notifications when results open
-- [x] Visits and new plans counted per tagged link
+- [x] Visits and new plans counted per tagged link, remembered for 30 days
+- [x] Page views in Vercel Analytics
+- [x] Share video and image recorded from the home page
 - [x] Live at yesat.glamboyosa.xyz since 28 December
 
 ## Before launch
 
 - [ ] Test on a real iPhone and a real Android phone, including installation
 - [ ] Receive a notification on both phones
+- [ ] Add `RESEND_API_KEY` and `ALERT_EMAIL` to get an email for each tagged visit and plan
 - [ ] Launch posts
 
 ## Decisions
@@ -41,6 +44,10 @@ Launched means a real group of at least three finishes a plan on their own phone
 | The organiser can't remove answers | They could swap real people for fakes and read one friend's number |
 | "Tell the group" sits right under the result | Most iPhones can't get a notification, but the group chat reaches everyone |
 | A private link can be pasted into My plans | An installed iPhone app has no address bar and can't share Safari's plans |
+| The form starts with one price | Three empty cards looked like one per person |
+| The first tagged link wins for 30 days | Same as Pulse, so both can be read the same way |
+| Plan links are removed from alerts and analytics | The link is the only key to a plan |
+| LinkedIn gets the image without the video | It can't play the video and drops the image beside it |
 
 ## Known limits
 

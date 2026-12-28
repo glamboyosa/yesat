@@ -35,12 +35,25 @@ const Privacy = () => (
         </p>
         <h2>Cookies</h2>
         <p>
-          One cookie remembers which plans are yours. There are no accounts, ads
-          or tracking cookies. To stop abuse, we keep a scrambled form of your
-          network address for up to a day or so. We also count how many plans
-          are made and answered each day, and how many visits and plans each
-          tagged link brings. The tag stays in your browser until you close the
-          tab, and we don’t record who used it.
+          One cookie remembers which plans are yours. If you arrive from a link
+          we tagged, such as one in a post, a second cookie remembers the tag
+          for 30 days. It lets us count the visits and plans each link brings.
+          There are no accounts or ads.
+        </p>
+        <h2>What we measure</h2>
+        <p>
+          We count how many plans are made and answered each day. When someone
+          opens a tagged link or makes a plan after opening one, we may get an
+          email with the tag. For a visit it also gives the page, the country
+          and the site the link was on. It never includes your name or your
+          plan.
+        </p>
+        <p>
+          Vercel, our host, counts page views without cookies, along with the
+          site each visitor came from, their country and their kind of device.
+          We remove the private part of a plan’s link from those counts. To stop
+          abuse, we keep a scrambled form of your network address for up to a
+          day or so.
         </p>
       </div>
     </Column>
